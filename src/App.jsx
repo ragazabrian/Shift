@@ -36,7 +36,7 @@ import ApprovalsAndLeavesHub from "./components/ApprovalsAndLeavesHub.jsx";
 import EmployeeDirectoryHub from "./components/EmployeeDirectoryHub.jsx";
 import EmployeeSelfServiceHub from "./components/EmployeeSelfServiceHub.jsx";
 import OrganizationPolicyHub from "./components/OrganizationPolicyHub.jsx";
-import ShiftCopilot from "./components/ShiftCopilot.jsx";
+import ShiftOverviewWorkspace from "./components/ShiftOverviewWorkspace.jsx";
 
 import {
   COMPANIES,
@@ -387,6 +387,17 @@ export default function App() {
               </button>
             );
           })}
+          <button
+            type="button"
+            className="brix-rail__btn"
+            title="Ask Shift AI"
+            aria-label="Ask Shift AI"
+            onClick={() => navigateTo("overview")}
+          >
+            <span className="brix-rail__icon-wrap">
+              <img src="./ai/bot-idle.svg" alt="Shift AI" className="brix-rail__mascot-img" />
+            </span>
+          </button>
         </nav>
 
         <div className="brix-rail__foot">
@@ -610,218 +621,27 @@ export default function App() {
               transition={{ duration: 0.16 }}
             >
               {activeNav === "overview" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                  {/* 1. Executive KPI Strip */}
-                  <div className="shift-kpi-strip" style={{ marginBottom: 0 }}>
-                    <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => navigateTo("payroll")}>
-                      <span className="shift-kpi-label">Next Cutoff Net Payroll</span>
-                      <span className="shift-kpi-value">{fmtPhp(overviewStats.netPayroll)}</span>
-                      <span className="shift-kpi-sub">
-                        <span className={`shift-pill ${runStatus === "Approved" ? "shift-pill--green" : "shift-pill--blue"}`}>{runStatus}</span>
-                        <span>{cutoffLabel}</span>
-                      </span>
-                    </div>
-                    <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => navigateTo("employees")}>
-                      <span className="shift-kpi-label">Active Workforce (201)</span>
-                      <span className="shift-kpi-value">{overviewStats.headcount}</span>
-                      <span className="shift-kpi-sub">
-                        <CircleFlag code="PH" size={14} /> BGC · Cebu · Davao
-                      </span>
-                    </div>
-                    <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => navigateTo("approvals")}>
-                      <span className="shift-kpi-label">Pending Manager Approvals</span>
-                      <span className="shift-kpi-value">{overviewStats.pendingReqs.length}</span>
-                      <span className="shift-kpi-sub">Leaves, OT, OB &amp; Shift Swaps</span>
-                    </div>
-                    <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => navigateTo("thirteenth-loans")}>
-                      <span className="shift-kpi-label">13th-Month Pay Pool (PD 851)</span>
-                      <span className="shift-kpi-value">{fmtPhp(overviewStats.thirteenthPool)}</span>
-                      <span className="shift-kpi-sub">Release Dec 15 · ₱90k Exempt Cap</span>
-                    </div>
-                  </div>
-
-                  {/* 2. Rich Apple Widget Bento Row (Web-Bundy Hero + Payroll Readiness Rings + Cost Center Bars) */}
-                  <div className="shift-bento-row">
-                    {/* Live Web-Bundy Quick Punch Card */}
-                    <section className="shift-bundy-card">
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                        <span style={{ fontSize: 12.5, opacity: 0.88, fontWeight: 500 }}>Live Web-Bundy · Manila PHT</span>
-                        <span className="shift-bundy-geo">
-                          <span style={{ width: 7, height: 7, borderRadius: "50%", background: clockedIn ? "#34d399" : "#fbbf24" }} />
-                          {clockedIn ? "On Duty" : "Off Duty"}
-                        </span>
-                      </div>
-                      <div className="shift-bundy-time">{liveTime}</div>
-                      <div style={{ fontSize: 12.5, opacity: 0.85 }}>
-                        BGC Taguig HQ Geofence · {overviewStats.dtrPct}% DTR Verified Today
-                      </div>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const action = clockedIn ? "Time Out" : "Time In";
-                            setClockedIn(!clockedIn);
-                            handleClockAction({ action, time: liveTime.slice(0, 5), geo: "BGC Taguig HQ Geofence" });
-                            notify(`${action} recorded at ${liveTime.slice(0, 5)}.`);
-                          }}
-                          style={{ minHeight: 36, padding: "0 16px", borderRadius: 999, border: "none", background: "#ffffff", color: "#1d4ed8", fontWeight: 600, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
-                        >
-                          {clockedIn ? "Clock Out" : "Clock In"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => navigateTo("attendance")}
-                          style={{ minHeight: 36, padding: "0 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.28)", background: "rgba(255,255,255,0.12)", color: "#ffffff", fontWeight: 500, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
-                        >
-                          Open DTR →
-                        </button>
-                      </div>
-                    </section>
-
-                    {/* Apple Activity Rings · Payroll & Compliance Readiness */}
-                    <section className="brix-card" style={{ gap: 14, justifyContent: "space-between" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600 }}>Payroll &amp; Statutory Readiness</h3>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => navigateTo("compliance")}>
-                          BIR / SSS →
-                        </button>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-                        <svg width="96" height="96" viewBox="0 0 96 96" aria-label="Payroll readiness rings" style={{ flexShrink: 0 }}>
-                          <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(41,110,241,0.16)" strokeWidth="8" />
-                          <circle cx="48" cy="48" r="40" fill="none" stroke="#296ef1" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(overviewStats.readinessPct / 100) * 251} 251`} transform="rotate(-90 48 48)" />
-                          <circle cx="48" cy="48" r="29" fill="none" stroke="rgba(16,185,129,0.16)" strokeWidth="8" />
-                          <circle cx="48" cy="48" r="29" fill="none" stroke="#10b981" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(overviewStats.dtrPct / 100) * 182} 182`} transform="rotate(-90 48 48)" />
-                          <circle cx="48" cy="48" r="18" fill="none" stroke="rgba(245,158,11,0.18)" strokeWidth="7" />
-                          <circle cx="48" cy="48" r="18" fill="none" stroke="#f59e0b" strokeWidth="7" strokeLinecap="round" strokeDasharray="104 113" transform="rotate(-90 48 48)" />
-                        </svg>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12.5, flex: 1, minWidth: 150 }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: "#296ef1" }} /> Pay Run Ready</span>
-                            <strong className="num">{overviewStats.readinessPct}%</strong>
-                          </div>
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: "#10b981" }} /> DTR Verified</span>
-                            <strong className="num">{overviewStats.dtrPct}%</strong>
-                          </div>
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: "#f59e0b" }} /> BIR / SSS / PH</span>
-                            <strong className="num">92%</strong>
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>
-                        Monthly BIR WTax: <strong style={{ color: "var(--brix-ink)" }}>{fmtPhp(overviewStats.taxTotal)}</strong> · SSS 15% &amp; PhilHealth 5% synced
-                      </div>
-                    </section>
-
-                    {/* Department Payroll Cost Distribution */}
-                    <section className="brix-card" style={{ gap: 12 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600 }}>Net Payroll by Department</h3>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => navigateTo("organization")}>
-                          Cost Centers →
-                        </button>
-                      </div>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                        {overviewStats.deptBars.map((d) => (
-                          <div key={d.name} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
-                              <span>{d.name}</span>
-                              <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--brix-muted)" }}>{fmtPhp(d.amount)} ({d.pct}%)</span>
-                            </div>
-                            <div style={{ height: 6, borderRadius: 999, background: "var(--brix-surface-2)", overflow: "hidden" }}>
-                              <div style={{ width: `${Math.max(8, d.pct)}%`, height: "100%", borderRadius: 999, background: "#296ef1" }} />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  </div>
-
-                  {/* 3. Live Pending Approvals + Bank Payout Rails Row */}
-                  <div className="shift-grid-2">
-                    <section className="brix-card" style={{ gap: 12 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div>
-                          <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600 }}>Pending Approvals Queue</h3>
-                          <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--brix-muted)" }}>Approve or reject directly from Overview</p>
-                        </div>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => navigateTo("approvals")}>
-                          View All →
-                        </button>
-                      </div>
-                      {overviewStats.pendingReqs.length === 0 ? (
-                        <div style={{ padding: 14, borderRadius: 16, background: "var(--brix-surface-2)", fontSize: 13, color: "var(--brix-muted)" }}>
-                          All employee filings are cleared for this cutoff.
-                        </div>
-                      ) : (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                          {overviewStats.pendingReqs.slice(0, 4).map((req) => (
-                            <div key={req.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 16, background: "var(--brix-surface-2)", flexWrap: "wrap" }}>
-                              <div style={{ minWidth: 0 }}>
-                                <div style={{ fontSize: 13, fontWeight: 500 }}>{req.employeeName} · <span style={{ color: "#296ef1" }}>{req.type}</span></div>
-                                <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{req.dateRange} ({req.hoursOrDays})</div>
-                              </div>
-                              <div style={{ display: "flex", gap: 6 }}>
-                                <button
-                                  type="button"
-                                  className="brix-btn brix-btn--primary brix-btn--sm"
-                                  onClick={() => {
-                                    setRequests((prev) => prev.map((r) => (r.id === req.id ? { ...r, status: "Approved" } : r)));
-                                    notify(`Approved ${req.employeeName}'s ${req.type}.`);
-                                  }}
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  type="button"
-                                  className="brix-btn brix-btn--ghost brix-btn--sm"
-                                  onClick={() => {
-                                    setRequests((prev) => prev.map((r) => (r.id === req.id ? { ...r, status: "Rejected" } : r)));
-                                    notify(`Rejected ${req.employeeName}'s ${req.type}.`);
-                                  }}
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </section>
-
-                    {/* Bank Disbursement Rails + Quick Module Shortcuts */}
-                    <section className="brix-card" style={{ gap: 12 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div>
-                          <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600 }}>Disbursement Bank Rails</h3>
-                          <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--brix-muted)" }}>Automated PESONet &amp; Corporate Bank CSV breakdown</p>
-                        </div>
-                        <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => navigateTo("payroll")}>
-                          Disburse →
-                        </button>
-                      </div>
-                      <div className="shift-grid-2" style={{ gap: 10 }}>
-                        {overviewStats.bankRails.map((b) => (
-                          <div key={b.bank} style={{ padding: "12px 14px", borderRadius: 16, background: "var(--brix-surface-2)", display: "flex", flexDirection: "column", gap: 4 }}>
-                            <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>{b.bank} Payroll Rail</span>
-                            <span style={{ fontSize: 17, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{fmtPhp(b.amount)}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => navigateTo("shifts")}>Shift Roster</button>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => navigateTo("employees")}>201 Files</button>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => navigateTo("compliance")}>BIR 2316 / 1601-C</button>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => navigateTo("ess")}>Shift ESS</button>
-                      </div>
-                    </section>
-                  </div>
-
-                  {/* 4. Grounded Shift AI Copilot */}
-                  <ShiftCopilot employees={visibleEmployees} requests={requests} cutoffLabel={cutoffLabel} />
-                </div>
+                <ShiftOverviewWorkspace
+                  employees={visibleEmployees}
+                  requests={requests}
+                  dtrLogs={dtrLogs}
+                  overviewStats={overviewStats}
+                  cutoffLabel={cutoffLabel}
+                  runStatus={runStatus}
+                  clockedIn={clockedIn}
+                  onToggleClock={() => {
+                    const action = clockedIn ? "Time Out" : "Time In";
+                    setClockedIn(!clockedIn);
+                    handleClockAction({ action, time: liveTime.slice(0, 5), geo: "BGC Taguig HQ Geofence" });
+                    notify(`${action} recorded at ${liveTime.slice(0, 5)}.`);
+                  }}
+                  onNavigate={navigateTo}
+                  onActRequest={(id, status) => {
+                    setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+                    notify(`Marked request as ${status}.`);
+                  }}
+                  onNotify={notify}
+                />
               )}
 
               {activeNav === "payroll" && (
