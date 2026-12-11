@@ -132,6 +132,54 @@
 }
 
 /* Fluid Responsive Overview Feature & Module Card Grids */
+.shift-bento-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.shift-bento-row > * {
+  min-width: 0;
+}
+
+.shift-badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #296ef1;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.shift-hist-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: none;
+  background: var(--brix-surface-2);
+  color: var(--brix-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shift-hist-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.shift-content-canvas {
+  padding-bottom: 48px;
+}
+
 .shift-grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
