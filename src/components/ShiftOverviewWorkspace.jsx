@@ -428,14 +428,14 @@ export default function ShiftOverviewWorkspace({
             <button
               type="button"
               onClick={onToggleClock}
-              style={{ minHeight: 34, padding: "0 14px", borderRadius: 999, border: "none", background: "#ffffff", color: "#1d4ed8", fontWeight: 600, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}
+              style={{ minHeight: 40, padding: "0 18px", borderRadius: 9999, border: "1px solid #ffe27c", background: "#ffe27c", color: "#111111", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
             >
               {clockedIn ? "Clock Out" : "Clock In"}
             </button>
             <button
               type="button"
               onClick={() => onNavigate("shifts")}
-              style={{ minHeight: 34, padding: "0 12px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.28)", background: "rgba(255,255,255,0.12)", color: "#ffffff", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}
+              style={{ minHeight: 40, padding: "0 16px", borderRadius: 9999, border: "1px solid #ffe27c", background: "#1b1b1b", color: "#ffe27c", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
             >
               Shift Roster
             </button>
@@ -589,12 +589,13 @@ export default function ShiftOverviewWorkspace({
               key={m.id}
               style={{
                 alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                background: m.role === "user" ? "#296ef1" : "var(--brix-surface-2)",
-                color: m.role === "user" ? "#ffffff" : "var(--brix-ink)",
-                padding: "11px 15px",
-                borderRadius: 20,
-                fontSize: 13,
-                lineHeight: 1.5,
+                background: m.role === "user" ? "#1b1b1b" : "#f4f4f5",
+                color: m.role === "user" ? "#ffe27c" : "#000000",
+                border: m.role === "user" ? "1px solid #ffe27c" : "1px solid rgba(27,27,27,0.12)",
+                padding: "12px 16px",
+                borderRadius: 16,
+                fontSize: 14,
+                lineHeight: 1.6,
                 maxWidth: "88%",
                 display: "flex",
                 flexDirection: "column",
