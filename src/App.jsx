@@ -121,7 +121,7 @@ export default function App() {
     return "dark";
   });
   const [activeNav, setActiveNav] = useState("overview");
-  const [subnavOpen, setSubnavOpen] = useState(true);
+  const [subnavOpen, setSubnavOpen] = useState(() => (typeof window !== "undefined" ? window.innerWidth > 1024 : true));
   const [activeCompanyId, setActiveCompanyId] = useState("ALL");
   const [payFrequency, setPayFrequency] = useState("semi-monthly");
   const [cutoffLabel, setCutoffLabel] = useState("Dec 01 - Dec 15, 2026");
@@ -213,21 +213,9 @@ export default function App() {
   const pageInfo = PAGE_META[activeNav] || PAGE_META.overview;
 
   return (
-    <div className="brix-app shift-shell" style={{ display: "flex", minHeight: "100vh", background: "var(--brix-bg)", color: "var(--brix-ink)" }}>
+    <div className="brix-app shift-shell">
       {/* Left Icon Rail (Brix Design System) */}
-      <aside
-        className="brix-rail"
-        style={{
-          width: 64,
-          flexShrink: 0,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          padding: "14px 0",
-          gap: 10,
-          background: "var(--brix-bg)"
-        }}
-      >
+      <aside className="shift-rail">
         <button
           type="button"
           className="shift-brand-badge"
@@ -330,17 +318,8 @@ export default function App() {
       {/* Sub-Navigation Panel */}
       {subnavOpen && (
         <nav
-          className="brix-subnav"
+          className="shift-subnav"
           aria-label="Shift Modules"
-          style={{
-            width: 228,
-            flexShrink: 0,
-            padding: "16px 12px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 18,
-            background: "var(--brix-bg)"
-          }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 8px" }}>
             <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.02em" }}>Shift OS</span>
@@ -366,7 +345,10 @@ export default function App() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setActiveNav(item.id)}
+                      onClick={() => {
+                        setActiveNav(item.id);
+                        if (typeof window !== "undefined" && window.innerWidth <= 1024) setSubnavOpen(false);
+                      }}
                       style={{
                         border: "none",
                         cursor: "pointer",
@@ -397,18 +379,9 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+      <div className="shift-main-wrap">
         {/* Top Header Bar */}
-        <header
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "14px 24px",
-            gap: 12,
-            flexWrap: "wrap"
-          }}
-        >
+        <header className="shift-header">
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {!subnavOpen && (
               <button
@@ -447,7 +420,7 @@ export default function App() {
         </header>
 
         {/* Scrollable Workspace Body */}
-        <main style={{ flex: 1, padding: "4px 24px 36px", maxWidth: 1440, width: "100%", margin: "0 auto" }}>
+        <main className="shift-main">
           <div style={{ marginBottom: 18 }}>
             <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: "-0.03em" }}>{pageInfo.title}</h1>
             <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "var(--brix-muted)" }}>{pageInfo.sub}</p>
@@ -658,6 +631,27 @@ export default function App() {
           </footer>
         </main>
       </div>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav className="shift-mobile-bar" aria-label="Mobile Navigation">
+        {[
+          { id: "overview", label: "Overview", icon: Home01Icon },
+          { id: "payroll", label: "Payroll", icon: Chart01Icon },
+          { id: "attendance", label: "Bundy", icon: Clock01Icon },
+          { id: "employees", label: "201", icon: Briefcase01Icon },
+          { id: "ess", label: "ESS", icon: UserCircleIcon }
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`shift-mobile-tab ${activeNav === tab.id ? "is-active" : ""}`}
+            onClick={() => setActiveNav(tab.id)}
+          >
+            <HugeiconsIcon icon={tab.icon} size={18} />
+            <span>{tab.label}</span>
+          </button>
+        ))}
+      </nav>
 
       {/* What's New Drawer (Portaled to document.body) */}
       {whatsNewOpen && typeof document !== "undefined" && createPortal(
