@@ -221,9 +221,27 @@ export default function App() {
           className="shift-brand-badge"
           onClick={() => setActiveNav("overview")}
           title="Shift OS"
+          aria-label="Shift OS Home"
           style={{ border: "none", cursor: "pointer" }}
         >
-          <img src="./shift-icon.svg" alt="Shift" width={36} height={36} style={{ borderRadius: 11, display: "block" }} />
+          <svg width="26" height="26" viewBox="0 0 135.87 135.87" fill="none" aria-hidden="true">
+            <path d="M67.9352 28.3063V4.2329e-07L77.6189 0V18.995L67.9352 28.3063Z" fill="currentColor" />
+            <path d="M58.2514 47.3013V37.9901L67.9352 28.3063L67.9352 56.6126L58.2514 47.3013Z" fill="currentColor" />
+            <path d="M95.957 39.9133L115.973 19.8978L122.82 26.7452L109.389 40.1767L95.957 39.9133Z" fill="currentColor" />
+            <path d="M75.678 46.4974L82.2621 39.9133H95.957L75.9414 59.9289L75.678 46.4974Z" fill="currentColor" />
+            <path d="M107.564 67.9352H135.87V77.6189H116.875L107.564 67.9352Z" fill="currentColor" />
+            <path d="M88.569 58.2514H97.8803L107.564 67.9352H79.2577L88.569 58.2514Z" fill="currentColor" />
+            <path d="M95.957 95.957L115.973 115.973L109.125 122.82L95.6936 109.389L95.957 95.957Z" fill="currentColor" />
+            <path d="M89.3729 75.678L95.957 82.2621V95.957L75.9414 75.9414L89.3729 75.678Z" fill="currentColor" />
+            <path d="M67.9352 107.564V135.87H58.2514V116.875L67.9352 107.564Z" fill="currentColor" />
+            <path d="M77.6189 88.569V97.8803L67.9352 107.564V79.2577L77.6189 88.569Z" fill="currentColor" />
+            <path d="M39.9133 95.957L19.8977 115.973L13.0503 109.125L26.4818 95.6936L39.9133 95.957Z" fill="currentColor" />
+            <path d="M60.1923 89.3729L53.6082 95.957H39.9133L59.9289 75.9414L60.1923 89.3729Z" fill="currentColor" />
+            <path d="M28.3063 67.9352L3.07813e-07 67.9352L0 58.2514H18.995L28.3063 67.9352Z" fill="currentColor" />
+            <path d="M47.3013 77.6189H37.9901L28.3063 67.9352H56.6126L47.3013 77.6189Z" fill="currentColor" />
+            <path d="M39.9133 39.9133L19.8978 19.8977L26.7452 13.0503L40.1767 26.4818L39.9133 39.9133Z" fill="currentColor" />
+            <path d="M46.4974 60.1923L39.9133 53.6082L39.9133 39.9133L59.9289 59.9289L46.4974 60.1923Z" fill="currentColor" />
+          </svg>
         </button>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8, flex: 1 }}>

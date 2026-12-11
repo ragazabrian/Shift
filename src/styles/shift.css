@@ -64,15 +64,21 @@
 }
 
 .shift-brand-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #3b82f6 0%, #296ef1 100%);
-  color: #ffffff;
+  background: transparent;
+  color: var(--brix-ink);
   flex-shrink: 0;
+  transition: transform 0.18s ease, background-color 0.16s ease;
+}
+
+.shift-brand-badge:hover {
+  background: var(--brix-surface-2);
+  transform: scale(1.04);
 }
 
 /* Fluid Responsive Overview & Module KPI Strip */
