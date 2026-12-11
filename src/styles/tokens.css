@@ -1,0 +1,531 @@
+/* BetterGov.PH Design System · Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved. */
+/* ==========================================================================
+   BetterGov Philippines Design System (v1.0.0)
+   Structured documentation with clean typography and Philippine National Colors
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     Philippine Primary Palette (Sampled from Reference)
+     ------------------------------------------------------------------------ */
+  --bg-blue: #296ef1;          /* Sovereign Blue: primary civic action, trust, featured panel */
+  --bg-blue-hover: #1d5bd6;    /* Sovereign Blue hover */
+  --bg-red: #f93b3e;           /* Valor Red: urgent alerts, destructive actions, errors */
+  --bg-red-hover: #e0282b;     /* Valor Red hover */
+  --bg-yellow: #f9cb11;        /* Sun Gold: warnings, highlights, civic accent */
+  --bg-yellow-hover: #e3b706;  /* Sun Gold hover */
+  --bg-parchment: #f0ede7;     /* Parchment White: warm secondary surface */
+  --bg-obsidian: #100f13;      /* Obsidian Black: high-contrast dark neutral */
+
+  /* ------------------------------------------------------------------------
+     White & Black Gallery Surfaces (Zero Drop Shadows, No Gradients)
+     ------------------------------------------------------------------------ */
+  --color-gallery-white: #ffffff;   /* Primary canvas, hero, and card surface */
+  --color-studio-mist: #f5f5f7;     /* Alternate section backdrop behind white cards */
+  --color-paper-frost: #fafafc;     /* Opened navigation & subtle panel fill */
+  --color-hairline-silver: #d6d6d6; /* 1px dividers and restrained borders */
+  --color-control-gray: #e6e6e8;    /* Disabled controls & subtle edges */
+  --color-ink: #1d1d1f;             /* Primary black headlines, copy, and dark cards */
+  --color-slate: #707070;           /* Secondary copy and muted labels */
+  --color-steel: #86868b;           /* Input outlines and secondary borders */
+
+  /* Monochrome & Surface Stack */
+  --color-deep-ink: #1d1d1f;      /* Primary text, filled CTAs, icon strokes, footer */
+  --color-pure-white: #ffffff;    /* Page canvas, card surfaces, button text on dark */
+  --color-cool-ash: #707070;      /* Secondary body text, nav items, muted labels */
+  --color-pebble: #d6d6d6;        /* Hairline borders, 1px dividers */
+  --color-midnight-hull: #1d1d1f; /* Dark section backgrounds */
+  --color-charcoal-deck: #2c2c2e; /* Elevated dark panels */
+
+  /* Semantic Aliases */
+  --surface-canvas-white: var(--color-gallery-white);
+  --surface-studio-mist: var(--color-studio-mist);
+  --surface-card-white: var(--color-gallery-white);
+  --surface-card-black: var(--color-ink);
+  --surface-parchment: var(--color-studio-mist);
+  --surface-featured-primary: var(--color-ink);
+  --surface-dark-slate: var(--color-charcoal-deck);
+  --surface-dark-hull: var(--color-ink);
+  --surface-footer-ink: var(--color-ink);
+
+  /* ------------------------------------------------------------------------
+     Typography: HelveticaNowDisplay Scale
+     ------------------------------------------------------------------------ */
+  --font-display: 'HelveticaNowDisplay', 'Helvetica Neue', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: 'HelveticaNowDisplay', 'Helvetica Neue', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Type Scale */
+  --text-caption: 17px;
+  --leading-caption: 1;
+  --tracking-caption: 0px;
+
+  --text-body: 18px;
+  --leading-body: 1.61;
+  --tracking-body: 0px;
+
+  --text-nav: 20px;
+  --leading-nav: 1;
+  --tracking-nav: 0px;
+
+  --text-subheading: 23px;
+  --leading-subheading: 1;
+  --tracking-subheading: -0.23px;
+
+  --text-heading-sm: 30px;
+  --leading-heading-sm: 1;
+  --tracking-heading-sm: 0px;
+
+  --text-heading: 37px;
+  --leading-heading: 1;
+  --tracking-heading: -0.37px;
+
+  --text-heading-lg: 52px;
+  --leading-heading-lg: 1;
+  --tracking-heading-lg: -0.52px;
+
+  --text-display: 63px;
+  --leading-display: 1;
+  --tracking-display: -1.26px;
+
+  --text-display-xl: 131px;
+  --leading-display-xl: 1;
+  --tracking-display-xl: -2.62px;
+
+  --text-hero: 187px;
+  --leading-hero: 0.8;
+  --tracking-hero: -3.74px;
+
+  /* Weights */
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-medium: 500;
+
+  /* ------------------------------------------------------------------------
+     Spacing Scale (Base unit: 4px, Density: spacious)
+     ------------------------------------------------------------------------ */
+  --spacing-unit: 4px;
+  --spacing-11: 11px;
+  --spacing-13: 13px;
+  --spacing-15: 15px;
+  --spacing-16: 16px;
+  --spacing-17: 17px;
+  --spacing-21: 21px;
+  --spacing-22: 22px;
+  --spacing-23: 23px;
+  --spacing-31: 31px;
+  --spacing-34: 34px;
+  --spacing-38: 38px;
+  --spacing-52: 52px;
+  --spacing-53: 53px;
+  --spacing-59: 59px;
+  --spacing-68: 68px;
+  --spacing-80: 80px;
+  --spacing-119: 119px;
+
+  /* Layout */
+  --page-max-width: 1200px;
+  --section-gap: 80px;
+  --card-padding: 22px;
+  --element-gap: 16px;
+
+  /* ------------------------------------------------------------------------
+     Border Radius (28px Gallery Cards + 9999px Pill Buttons)
+     ------------------------------------------------------------------------ */
+  --radius-none: 0px;
+  --radius-cards: 28px;
+  --radius-decorative: 28px;
+  --radius-pill: 9999px;
+  --radius-full: 9999px;
+  --radius-circle: 100%;
+
+  --radius-nav: var(--radius-pill);
+  --radius-buttons: var(--radius-pill);
+  --radius-heropanels: var(--radius-none);
+  --radius-iconbuttons: var(--radius-circle);
+
+  /* Elevation: Zero Shadows by Design */
+  --shadow-none: none;
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-base: 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Consistent H1-H6 & P1-P6 Typography Scale (No Bold 700; 600 Semibold / 500 Medium)
+   -------------------------------------------------------------------------- */
+:root {
+  --text-h1: clamp(44px, 5vw, 64px);
+  --text-h2: clamp(34px, 3.6vw, 48px);
+  --text-h3: 36px;
+  --text-h4: 28px;
+  --text-h5: 22px;
+  --text-h6: 18px;
+
+  --text-p1: 20px;
+  --text-p2: 18px;
+  --text-p3: 16px;
+  --text-p4: 15px;
+  --text-p5: 14px;
+  --text-p6: 12px;
+}
+
+h1, .h1 { font-size: var(--text-h1); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; }
+h2, .h2 { font-size: var(--text-h2); font-weight: 600; line-height: 1.06; letter-spacing: -0.025em; }
+h3, .h3 { font-size: var(--text-h3); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
+h4, .h4 { font-size: var(--text-h4); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; }
+h5, .h5 { font-size: var(--text-h5); font-weight: 500; line-height: 1.22; letter-spacing: -0.01em; }
+h6, .h6 { font-size: var(--text-h6); font-weight: 500; line-height: 1.28; letter-spacing: 0px; }
+
+.p1 { font-size: var(--text-p1); font-weight: 400; line-height: 1.55; }
+.p2 { font-size: var(--text-p2); font-weight: 400; line-height: 1.60; }
+.p3 { font-size: var(--text-p3); font-weight: 400; line-height: 1.55; }
+.p4 { font-size: var(--text-p4); font-weight: 400; line-height: 1.50; }
+.p5 { font-size: var(--text-p5); font-weight: 400; line-height: 1.45; }
+.p6 { font-size: var(--text-p6); font-weight: 400; line-height: 1.35; }
+
+strong, b {
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   12-Step Custom Color Scales (Light Mode)
+   Steps 1-2: Backgrounds | 3-5: UI Surfaces | 6-8: Borders | 9-10: Solid | 11-12: Text
+   -------------------------------------------------------------------------- */
+:root {
+  /* Neutral Gray Scale (Gallery White -> Studio Mist -> Ink Black) */
+  --gray-1: #ffffff;
+  --gray-2: #fafafc;
+  --gray-3: #f5f5f7;
+  --gray-4: #ebebef;
+  --gray-5: #e1e1e6;
+  --gray-6: #d6d6d6;
+  --gray-7: #c7c7cc;
+  --gray-8: #aeaeb2;
+  --gray-9: #86868b;
+  --gray-10: #707070;
+  --gray-11: #48484a;
+  --gray-12: #1d1d1f;
+
+  /* Philippine Blue 12-Step Scale (Step 9 = #296ef1) */
+  --blue-1: #fbfdff;
+  --blue-2: #f4f8ff;
+  --blue-3: #e8f0fe;
+  --blue-4: #d7e5fd;
+  --blue-5: #c1d6fc;
+  --blue-6: #a4c3fa;
+  --blue-7: #7fa9f7;
+  --blue-8: #538af4;
+  --blue-9: #296ef1;
+  --blue-10: #1d5bd6;
+  --blue-11: #1648b3;
+  --blue-12: #0d2a6b;
+
+  /* Philippine Red 12-Step Scale (Step 9 = #f93b3e) */
+  --red-1: #fffcfc;
+  --red-2: #fff6f6;
+  --red-3: #ffebeb;
+  --red-4: #ffd9da;
+  --red-5: #ffc4c5;
+  --red-6: #ffaaac;
+  --red-7: #fe8a8c;
+  --red-8: #fc6467;
+  --red-9: #f93b3e;
+  --red-10: #e0282b;
+  --red-11: #b81d20;
+  --red-12: #5c0d0f;
+
+  /* Philippine Yellow 12-Step Scale (Step 9 = #f9cb11) */
+  --yellow-1: #fffef7;
+  --yellow-2: #fffbeb;
+  --yellow-3: #fff5cc;
+  --yellow-4: #ffeca3;
+  --yellow-5: #ffe175;
+  --yellow-6: #fdd447;
+  --yellow-7: #f9cb11;
+  --yellow-8: #e3b706;
+  --yellow-9: #f9cb11;
+  --yellow-10: #d4a300;
+  --yellow-11: #8c6900;
+  --yellow-12: #423100;
+
+  /* ------------------------------------------------------------------------
+     Layer 1: Primitive Scale Tokens (Raw Values: Never Bind Directly in UI)
+     ------------------------------------------------------------------------ */
+  --prim-color-blue-500: #296ef1;
+  --prim-color-blue-600: #1e57c8;
+  --prim-color-red-500: #f93b3e;
+  --prim-color-yellow-500: #f9cb11;
+  --prim-color-green-500: #16a34a;
+  --prim-color-white: #ffffff;
+  --prim-color-parchment: #f0ede7;
+  --prim-color-mist: #f5f5f7;
+  --prim-color-pebble: #d5d3d4;
+  --prim-color-ash: #8e8e95;
+  --prim-color-obsidian: #100f13;
+  --prim-color-ink: #000d10;
+
+  --prim-space-1: 4px;
+  --prim-space-2: 8px;
+  --prim-space-3: 12px;
+  --prim-space-4: 16px;
+  --prim-space-6: 24px;
+  --prim-space-8: 32px;
+  --prim-space-12: 48px;
+  --prim-space-16: 64px;
+
+  --prim-radius-none: 0px;
+  --prim-radius-sm: 8px;
+  --prim-radius-md: 12px;
+  --prim-radius-lg: 16px;
+  --prim-radius-xl: 24px;
+  --prim-radius-pill: 9999px;
+
+  /* ------------------------------------------------------------------------
+     Layer 2: Semantic Design Tokens (Auto-Adapting Light & Dark)
+     ------------------------------------------------------------------------ */
+  --sem-bg-canvas: var(--gray-1);
+  --sem-bg-subtle: var(--gray-2);
+  --sem-bg-surface: var(--gray-3);
+  --sem-bg-surface-hover: var(--gray-4);
+  --sem-bg-elevated: var(--gray-1);
+  --sem-bg-inverse: var(--prim-color-obsidian);
+
+  --sem-text-primary: var(--gray-12);
+  --sem-text-secondary: var(--gray-10);
+  --sem-text-muted: var(--gray-9);
+  --sem-text-inverse: var(--prim-color-white);
+  --sem-text-on-accent: var(--prim-color-white);
+
+  --sem-border-subtle: var(--gray-5);
+  --sem-border-default: var(--gray-6);
+  --sem-border-strong: var(--gray-8);
+
+  --sem-action-primary: var(--prim-color-blue-500);
+  --sem-action-primary-hover: var(--prim-color-blue-600);
+  --sem-action-primary-subtle: var(--blue-3);
+  --sem-focus-ring: rgba(41, 110, 241, 0.45);
+
+  --sem-status-info-bg: var(--blue-2);
+  --sem-status-info-fg: var(--blue-11);
+  --sem-status-success-bg: #ecfdf3;
+  --sem-status-success-fg: #166534;
+  --sem-status-warning-bg: var(--yellow-2);
+  --sem-status-warning-fg: var(--yellow-12);
+  --sem-status-danger-bg: var(--red-2);
+  --sem-status-danger-fg: var(--red-11);
+}
+
+[data-theme="dark"] {
+  --sem-bg-canvas: #000000;
+  --sem-bg-subtle: #141416;
+  --sem-bg-surface: #1d1d1f;
+  --sem-bg-surface-hover: #2c2c2e;
+  --sem-bg-elevated: #2c2c2e;
+  --sem-bg-inverse: var(--prim-color-white);
+
+  --sem-text-primary: #ffffff;
+  --sem-text-secondary: #a1a1a6;
+  --sem-text-muted: #86868b;
+  --sem-text-inverse: var(--prim-color-ink);
+  --sem-text-on-accent: #ffffff;
+
+  --sem-border-subtle: rgba(255, 255, 255, 0.08);
+  --sem-border-default: rgba(255, 255, 255, 0.14);
+  --sem-border-strong: rgba(255, 255, 255, 0.28);
+
+  --sem-action-primary: var(--blue-9);
+  --sem-action-primary-hover: var(--blue-8);
+  --sem-action-primary-subtle: rgba(41, 110, 241, 0.22);
+  --sem-focus-ring: rgba(126, 176, 255, 0.55);
+
+  --sem-status-info-bg: rgba(41, 110, 241, 0.16);
+  --sem-status-info-fg: #8bb4ff;
+  --sem-status-success-bg: rgba(22, 163, 74, 0.18);
+  --sem-status-success-fg: #86efac;
+  --sem-status-warning-bg: rgba(249, 203, 17, 0.14);
+  --sem-status-warning-fg: #ffe175;
+  --sem-status-danger-bg: rgba(249, 59, 62, 0.16);
+  --sem-status-danger-fg: #ff8a8c;
+}
+
+
+/* ==========================================================================
+   COLOR PRIMITIVES (TONAL RAMPS 0-100) & COLOR SEMANTICS (SURFACE + ROLES)
+   ========================================================================== */
+:root {
+  /* Color Primitives: Tonal Palettes */
+  --prim-blue-10: #001a4d;
+  --prim-blue-20: #002e7a;
+  --prim-blue-30: #0d44a8;
+  --prim-blue-40: #296ef1;
+  --prim-blue-50: #4c86f5;
+  --prim-blue-60: #7aa6f9;
+  --prim-blue-80: #b8d1fd;
+  --prim-blue-90: #dce9ff;
+  --prim-blue-95: #eef4ff;
+
+  --prim-red-10: #410002;
+  --prim-red-30: #93000a;
+  --prim-red-40: #d92629;
+  --prim-red-50: #f93b3e;
+  --prim-red-80: #ffb4ab;
+  --prim-red-90: #ffdad6;
+  --prim-red-95: #ffedea;
+
+  --prim-gold-10: #291d00;
+  --prim-gold-40: #8c6900;
+  --prim-gold-60: #d4a300;
+  --prim-gold-80: #f9cb11;
+  --prim-gold-95: #fff8db;
+
+  --prim-neutral-0: #000000;
+  --prim-neutral-4: #0b0c0e;
+  --prim-neutral-10: #141518;
+  --prim-neutral-12: #1c1d21;
+  --prim-neutral-17: #26282e;
+  --prim-neutral-22: #32343c;
+  --prim-neutral-40: #5e6068;
+  --prim-neutral-60: #8e9099;
+  --prim-neutral-80: #c7c9d1;
+  --prim-neutral-90: #e5e7ec;
+  --prim-neutral-94: #f0f1f4;
+  --prim-neutral-96: #f5f6f8;
+  --prim-neutral-98: #fafbfc;
+  --prim-neutral-100: #ffffff;
+
+  /* Color Semantics: Light Mode Roles */
+  --sem-color-primary: var(--prim-blue-40);
+  --sem-color-on-primary: var(--prim-neutral-100);
+  --sem-color-primary-container: var(--prim-blue-90);
+  --sem-color-on-primary-container: var(--prim-blue-10);
+
+  --sem-color-error: var(--prim-red-40);
+  --sem-color-on-error: var(--prim-neutral-100);
+  --sem-color-error-container: var(--prim-red-90);
+  --sem-color-on-error-container: var(--prim-red-10);
+
+  --sem-surface-lowest: var(--prim-neutral-100);
+  --sem-surface-low: var(--prim-neutral-98);
+  --sem-surface-default: var(--prim-neutral-96);
+  --sem-surface-high: var(--prim-neutral-94);
+  --sem-surface-highest: var(--prim-neutral-90);
+
+  --sem-label-primary: var(--prim-neutral-10);
+  --sem-label-secondary: var(--prim-neutral-40);
+  --sem-label-tertiary: var(--prim-neutral-60);
+  --sem-fill-primary: rgba(20, 21, 24, 0.08);
+  --sem-fill-secondary: rgba(20, 21, 24, 0.05);
+  --sem-outline: var(--prim-neutral-60);
+  --sem-outline-variant: var(--prim-neutral-90);
+
+  /* ========================================================================
+     TYPOGRAPHY PRIMITIVES & SEMANTICS (DYNAMIC TYPE ROLES)
+     ======================================================================== */
+  /* Layer 1: Typography Primitives */
+  --prim-font-display: var(--font-display, "HelveticaNowDisplay", "Helvetica Neue", Inter, sans-serif);
+  --prim-font-body: var(--font-body, "HelveticaNowDisplay", "Helvetica Neue", Inter, sans-serif);
+  --prim-font-mono: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --prim-text-11: 0.6875rem;
+  --prim-text-12: 0.75rem;
+  --prim-text-13: 0.8125rem;
+  --prim-text-14: 0.875rem;
+  --prim-text-16: 1rem;
+  --prim-text-18: 1.125rem;
+  --prim-text-22: 1.375rem;
+  --prim-text-28: 1.75rem;
+  --prim-text-36: 2.25rem;
+  --prim-text-48: 3rem;
+  --prim-text-64: 4rem;
+
+  --prim-weight-regular: 400;
+  --prim-weight-medium: 500;
+  --prim-weight-semibold: 600;
+  --prim-weight-bold: 700;
+
+  --prim-leading-tight: 1.08;
+  --prim-leading-snug: 1.22;
+  --prim-leading-normal: 1.48;
+  --prim-leading-relaxed: 1.61;
+
+  --prim-tracking-display: -0.028em;
+  --prim-tracking-heading: -0.018em;
+  --prim-tracking-body: 0em;
+  --prim-tracking-label: 0.02em;
+
+  /* Layer 2: Typography Semantics (Role Tokens) */
+  --sem-type-display-lg-size: var(--prim-text-64);
+  --sem-type-display-lg-weight: var(--prim-weight-bold);
+  --sem-type-display-lg-leading: var(--prim-leading-tight);
+  --sem-type-display-lg-tracking: var(--prim-tracking-display);
+
+  --sem-type-display-md-size: var(--prim-text-48);
+  --sem-type-display-md-weight: var(--prim-weight-bold);
+  --sem-type-display-md-leading: var(--prim-leading-tight);
+  --sem-type-display-md-tracking: var(--prim-tracking-display);
+
+  --sem-type-headline-lg-size: var(--prim-text-36);
+  --sem-type-headline-lg-weight: var(--prim-weight-bold);
+  --sem-type-headline-lg-leading: var(--prim-leading-snug);
+  --sem-type-headline-lg-tracking: var(--prim-tracking-heading);
+
+  --sem-type-headline-md-size: var(--prim-text-28);
+  --sem-type-headline-md-weight: var(--prim-weight-bold);
+  --sem-type-headline-md-leading: var(--prim-leading-snug);
+  --sem-type-headline-md-tracking: var(--prim-tracking-heading);
+
+  --sem-type-title-lg-size: var(--prim-text-22);
+  --sem-type-title-lg-weight: var(--prim-weight-semibold);
+  --sem-type-title-lg-leading: var(--prim-leading-snug);
+
+  --sem-type-title-md-size: var(--prim-text-16);
+  --sem-type-title-md-weight: var(--prim-weight-semibold);
+  --sem-type-title-md-leading: var(--prim-leading-normal);
+
+  --sem-type-body-lg-size: var(--prim-text-18);
+  --sem-type-body-lg-weight: var(--prim-weight-regular);
+  --sem-type-body-lg-leading: var(--prim-leading-relaxed);
+
+  --sem-type-body-md-size: var(--prim-text-16);
+  --sem-type-body-md-weight: var(--prim-weight-regular);
+  --sem-type-body-md-leading: var(--prim-leading-normal);
+
+  --sem-type-body-sm-size: var(--prim-text-14);
+  --sem-type-body-sm-weight: var(--prim-weight-regular);
+  --sem-type-body-sm-leading: var(--prim-leading-normal);
+
+  --sem-type-label-lg-size: var(--prim-text-14);
+  --sem-type-label-lg-weight: var(--prim-weight-semibold);
+  --sem-type-label-md-size: var(--prim-text-12);
+  --sem-type-label-md-weight: var(--prim-weight-semibold);
+  --sem-type-caption-size: var(--prim-text-11);
+  --sem-type-caption-weight: var(--prim-weight-medium);
+}
+
+[data-theme="dark"] {
+  --sem-color-primary: var(--prim-blue-60);
+  --sem-color-on-primary: var(--prim-blue-10);
+  --sem-color-primary-container: var(--prim-blue-20);
+  --sem-color-on-primary-container: var(--prim-blue-90);
+
+  --sem-color-error: var(--prim-red-80);
+  --sem-color-on-error: var(--prim-red-10);
+  --sem-color-error-container: var(--prim-red-30);
+  --sem-color-on-error-container: var(--prim-red-90);
+
+  --sem-surface-lowest: var(--prim-neutral-0);
+  --sem-surface-low: var(--prim-neutral-4);
+  --sem-surface-default: var(--prim-neutral-10);
+  --sem-surface-high: var(--prim-neutral-12);
+  --sem-surface-highest: var(--prim-neutral-17);
+
+  --sem-label-primary: var(--prim-neutral-100);
+  --sem-label-secondary: var(--prim-neutral-80);
+  --sem-label-tertiary: var(--prim-neutral-60);
+  --sem-fill-primary: rgba(255, 255, 255, 0.12);
+  --sem-fill-secondary: rgba(255, 255, 255, 0.07);
+  --sem-outline: var(--prim-neutral-60);
+  --sem-outline-variant: var(--prim-neutral-22);
+}

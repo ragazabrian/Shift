@@ -1,0 +1,380 @@
+/* Shift OS · Additional Layout & Module Styles (Extending Brix Design System)
+ * Single Font: Inter (400 / 500 / 600 only) · Borderless Apple Cards · 26px Radius · Sovereign Blue #296ef1
+ * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
+ */
+
+.shift-shell {
+  min-height: 100vh;
+}
+
+.shift-brand-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #3b82f6 0%, #296ef1 100%);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.shift-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.shift-kpi-card {
+  background: var(--brix-panel);
+  border-radius: 26px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.shift-kpi-card:hover {
+  transform: translateY(-1px);
+}
+
+.shift-kpi-label {
+  font-size: 12px;
+  color: var(--brix-muted);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.shift-kpi-value {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--brix-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.shift-kpi-sub {
+  font-size: 12px;
+  color: var(--brix-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Flush zero-spacing executive tables */
+.shift-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 22px;
+  background: var(--brix-panel);
+}
+
+.shift-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.shift-table th {
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--brix-muted);
+  background: var(--brix-surface-2);
+  white-space: nowrap;
+}
+
+.shift-table td {
+  padding: 11px 14px;
+  color: var(--brix-ink);
+  border-top: 1px solid var(--brix-border);
+  vertical-align: middle;
+}
+
+.shift-table tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+.shift-table tbody tr:hover {
+  background: var(--brix-surface-2);
+}
+
+.shift-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Web-Bundy Live Clock Card */
+.shift-bundy-card {
+  background: linear-gradient(145deg, #102a63 0%, #1d4ed8 55%, #296ef1 100%);
+  color: #ffffff;
+  border-radius: 26px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shift-bundy-time {
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.shift-bundy-geo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  color: #ffffff;
+  width: fit-content;
+}
+
+/* Shift Roster Matrix */
+.shift-roster-cell {
+  min-width: 116px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  text-align: left;
+  width: 100%;
+  transition: transform 0.14s ease, filter 0.14s ease;
+  font-family: inherit;
+}
+
+.shift-roster-cell:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.shift-roster-cell--am {
+  background: rgba(41, 110, 241, 0.14);
+  color: #296ef1;
+}
+
+.shift-roster-cell--mid {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.shift-roster-cell--gy {
+  background: rgba(139, 92, 246, 0.16);
+  color: #8b5cf6;
+}
+
+.shift-roster-cell--flex {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+}
+
+.shift-roster-cell--rd {
+  background: var(--brix-surface-2);
+  color: var(--brix-muted);
+}
+
+/* Status Pills */
+.shift-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.shift-pill--green {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.shift-pill--blue {
+  background: rgba(41, 110, 241, 0.14);
+  color: #296ef1;
+}
+
+.shift-pill--amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+}
+
+.shift-pill--red {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.shift-pill--muted {
+  background: var(--brix-surface-2);
+  color: var(--brix-muted);
+}
+
+/* Payslip Preview Sheet */
+.shift-payslip-sheet {
+  background: var(--brix-panel);
+  border-radius: 26px;
+  padding: 24px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shift-payslip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.shift-payslip-box {
+  background: var(--brix-surface-2);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shift-payslip-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  gap: 8px;
+}
+
+/* Shift AI Copilot Bottom Bar (Zero rect focus outline, pure Sovereign Blue) */
+.shift-ai-dock {
+  background: var(--brix-panel);
+  border-radius: 26px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shift-ai-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--brix-surface-2);
+  border-radius: 999px;
+  padding: 6px 8px 6px 16px;
+  transition: box-shadow 0.18s ease;
+}
+
+.shift-ai-pill:focus-within {
+  box-shadow: 0 0 0 2px rgba(41, 110, 241, 0.45);
+}
+
+.shift-ai-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--brix-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  padding: 6px 0;
+}
+
+.shift-ai-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Form controls */
+.shift-input,
+.shift-select {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--brix-border-strong);
+  background: var(--brix-surface-2);
+  color: var(--brix-ink);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.shift-input:focus,
+.shift-select:focus {
+  border-color: #296ef1;
+}
+
+.shift-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.shift-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.shift-seg {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--brix-surface-2);
+  padding: 4px;
+  border-radius: 999px;
+  flex-wrap: wrap;
+}
+
+.shift-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--brix-muted);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.shift-seg-btn.is-active {
+  background: #296ef1;
+  color: #ffffff;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1180px) {
+  .shift-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shift-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .shift-kpi-strip,
+  .shift-grid-2,
+  .shift-grid-3,
+  .shift-payslip-grid {
+    grid-template-columns: 1fr;
+  }
+  .shift-bundy-time {
+    font-size: 30px;
+  }
+}

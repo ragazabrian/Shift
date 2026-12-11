@@ -1,0 +1,197 @@
+import { describe, expect, it } from "vitest";
+import fs from "fs";
+import path from "path";
+import React from "react";
+import { renderToString } from "react-dom/server";
+
+import App from "../App.jsx";
+import PayrollHub from "../components/PayrollHub.jsx";
+import ThirteenthAndLoansHub from "../components/ThirteenthAndLoansHub.jsx";
+import StatutoryComplianceHub from "../components/StatutoryComplianceHub.jsx";
+import AttendanceAndBundyHub from "../components/AttendanceAndBundyHub.jsx";
+import ShiftRosterHub from "../components/ShiftRosterHub.jsx";
+import ApprovalsAndLeavesHub from "../components/ApprovalsAndLeavesHub.jsx";
+import EmployeeDirectoryHub from "../components/EmployeeDirectoryHub.jsx";
+import EmployeeSelfServiceHub from "../components/EmployeeSelfServiceHub.jsx";
+import OrganizationPolicyHub from "../components/OrganizationPolicyHub.jsx";
+import ShiftCopilot from "../components/ShiftCopilot.jsx";
+
+import {
+  computeBirWithholdingTax,
+  computeEmployeePayroll,
+  computePagIbig,
+  computePhilHealth,
+  computeSSS,
+  computeThirteenthMonth
+} from "../services/phPayrollEngine.js";
+import {
+  COMPANIES,
+  INITIAL_ANNOUNCEMENTS,
+  INITIAL_DTR_LOGS,
+  INITIAL_EMPLOYEES,
+  INITIAL_LOANS,
+  INITIAL_REQUESTS,
+  INITIAL_ROSTER
+} from "../data/shiftData.js";
+
+describe("Shift Philippine Payroll & Statutory Engine", () => {
+  it("computes 2025/2026 SSS 15% table accurately with MSC ceiling at ₱35,000", () => {
+    const low = computeSSS(10000);
+    expect(low.msc).toBe(10000);
+    expect(low.ee).toBe(500);
+    expect(low.er).toBe(1000);
+    expect(low.ec).toBe(10);
+
+    const high = computeSSS(95000);
+    expect(high.msc).toBe(35000);
+    expect(high.ee).toBe(1750);
+    expect(high.er).toBe(3500);
+    expect(high.ec).toBe(30);
+  });
+
+  it("computes PhilHealth 5% with ₱10,000 floor and ₱100,000 ceiling", () => {
+    const mid = computePhilHealth(50000);
+    expect(mid.total).toBe(2500);
+    expect(mid.ee).toBe(1250);
+    expect(mid.er).toBe(1250);
+
+    const capped = computePhilHealth(185000);
+    expect(capped.basis).toBe(100000);
+    expect(capped.total).toBe(5000);
+  });
+
+  it("computes Pag-IBIG 2% EE + 2% ER capped at ₱10,000 MFS plus MP2", () => {
+    const hdmf = computePagIbig(45000, 1000);
+    expect(hdmf.mandatoryEe).toBe(200);
+    expect(hdmf.er).toBe(200);
+    expect(hdmf.mp2).toBe(1000);
+    expect(hdmf.ee).toBe(1200);
+  });
+
+  it("computes BIR TRAIN Law withholding tax brackets accurately", () => {
+    expect(computeBirWithholdingTax(10000, "semi-monthly")).toBe(0);
+    expect(computeBirWithholdingTax(20000, "semi-monthly")).toBeGreaterThan(1000);
+    expect(computeBirWithholdingTax(20833, "monthly")).toBe(0);
+  });
+
+  it("computes full employee payslip and 13th-month pay with ₱90k tax-exempt cap", () => {
+    const slip = computeEmployeePayroll(INITIAL_EMPLOYEES[0], { otHours: 4 }, "semi-monthly");
+    expect(slip.netPay).toBeGreaterThan(0);
+    expect(slip.netPay).toBeLessThan(slip.grossPay);
+
+    const thirteenth = computeThirteenthMonth(INITIAL_EMPLOYEES[0], 12);
+    expect(thirteenth.thirteenthMonth).toBe(185000);
+    expect(thirteenth.taxExemptPortion).toBe(90000);
+    expect(thirteenth.taxableExcess).toBe(95000);
+  });
+});
+
+describe("Shift OS React SSR Render Smoke Suite", () => {
+  it("renders <App /> and all 10 Shift modules without runtime errors", () => {
+    const htmlApp = renderToString(React.createElement(App));
+    expect(htmlApp).toContain("Shift OS");
+    expect(htmlApp).toContain("Brian Jess Ragaza");
+
+    expect(renderToString(React.createElement(PayrollHub, {
+      employees: INITIAL_EMPLOYEES,
+      activeCompany: COMPANIES[0],
+      payFrequency: "semi-monthly",
+      onChangeFrequency: () => {},
+      cutoffLabel: "Dec 01 - Dec 15, 2026",
+      onChangeCutoff: () => {},
+      adjustments: {},
+      onUpdateAdjustment: () => {},
+      runStatus: "Draft",
+      onToggleLockRun: () => {}
+    }))).toContain("Total Net Disbursement");
+
+    expect(renderToString(React.createElement(ThirteenthAndLoansHub, {
+      employees: INITIAL_EMPLOYEES,
+      loans: INITIAL_LOANS,
+      onAddLoan: () => {},
+      onRecordLoanPayment: () => {}
+    }))).toContain("13th-Month");
+
+    expect(renderToString(React.createElement(StatutoryComplianceHub, {
+      employees: INITIAL_EMPLOYEES,
+      activeCompany: COMPANIES[0]
+    }))).toContain("BIR Form 1601-C");
+
+    expect(renderToString(React.createElement(AttendanceAndBundyHub, {
+      dtrLogs: INITIAL_DTR_LOGS,
+      onClockAction: () => {},
+      onVerifyDtr: () => {}
+    }))).toContain("Daily Time Record");
+
+    expect(renderToString(React.createElement(ShiftRosterHub, {
+      employees: INITIAL_EMPLOYEES,
+      roster: INITIAL_ROSTER,
+      onUpdateShift: () => {},
+      onBulkAssign: () => {}
+    }))).toContain("Weekly Shift Roster");
+
+    expect(renderToString(React.createElement(ApprovalsAndLeavesHub, {
+      employees: INITIAL_EMPLOYEES,
+      requests: INITIAL_REQUESTS,
+      onActRequest: () => {},
+      onFileRequest: () => {}
+    }))).toContain("Centralized Approval Queue");
+
+    expect(renderToString(React.createElement(EmployeeDirectoryHub, {
+      employees: INITIAL_EMPLOYEES,
+      companies: COMPANIES,
+      onAddEmployee: () => {},
+      onUpdateEmployee: () => {}
+    }))).toContain("Brian Jess Ragaza");
+
+    expect(renderToString(React.createElement(EmployeeSelfServiceHub, {
+      employees: INITIAL_EMPLOYEES,
+      loans: INITIAL_LOANS,
+      requests: INITIAL_REQUESTS,
+      announcements: INITIAL_ANNOUNCEMENTS,
+      onAcknowledgeAnnouncement: () => {},
+      onFileRequest: () => {},
+      onClockAction: () => {}
+    }))).toContain("Shift ESS");
+
+    expect(renderToString(React.createElement(OrganizationPolicyHub, {
+      companies: COMPANIES,
+      employees: INITIAL_EMPLOYEES,
+      activeCompanyId: "ALL",
+      onSelectCompany: () => {},
+      policy: { graceMins: 15, workDaysFactor: 261, riceSubsidy: 2000 },
+      onUpdatePolicy: () => {}
+    }))).toContain("Shift Technologies PH Corp.");
+
+    expect(renderToString(React.createElement(ShiftCopilot, {
+      employees: INITIAL_EMPLOYEES,
+      requests: INITIAL_REQUESTS,
+      cutoffLabel: "Dec 01 - Dec 15, 2026"
+    }))).toContain("Shift AI Copilot");
+  });
+});
+
+describe("Shift OS Brand & Design System Integrity Gates", () => {
+  it("contains zero third-party competitor names, zero em-dashes, and zero localhost URLs", () => {
+    const srcDir = path.resolve(process.cwd(), "src");
+    const files = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "__tests__") walk(full);
+        } else if (/\.(js|jsx)$/.test(entry.name)) {
+          files.push(full);
+        }
+      }
+    };
+    walk(srcDir);
+
+    for (const file of files) {
+      const text = fs.readFileSync(file, "utf8");
+      expect(text, `Competitor brand leak in ${file}`).not.toMatch(/Hier\s*Payroll|Empleyado/i);
+      expect(text, `Em-dash found in ${file}`).not.toContain("\u2014");
+      expect(text, `Localhost URL found in ${file}`).not.toMatch(/localhost:\d+/);
+    }
+  });
+});
