@@ -189,7 +189,7 @@ describe("Shift OS Brand & Design System Integrity Gates", () => {
 
     for (const file of files) {
       const text = fs.readFileSync(file, "utf8");
-      expect(text, `Competitor brand leak in ${file}`).not.toMatch(/Hier\s*Payroll|Empleyado/i);
+      expect(text, `Competitor brand leak in ${file}`).not.toMatch(/Hier\s*Payroll|Empleyado|\bDeel\b/i);
       expect(text, `Em-dash found in ${file}`).not.toContain("\u2014");
       expect(text, `Localhost URL found in ${file}`).not.toMatch(/localhost:\d+/);
     }

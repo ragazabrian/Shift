@@ -315,18 +315,27 @@ export default function ShiftOverviewWorkspace({
           </div>
         </motion.article>
 
-        {/* 2. Electric-Lime Suggested Task Hero Card (Exact Brix Hero Card) */}
+        {/* 2. Morning Gold Suggested Task Hero Card (Daylight Palette + Chunky Modernist Shapes) */}
         <motion.article
           variants={STAGGER_CARD}
           whileHover={{ y: -3 }}
           whileTap={{ scale: 0.985 }}
           transition={BRIX_SPRING.snappy}
-          className="brix-agent-card brix-agent-card--lime"
+          className="brix-agent-card shift-hero-morning"
           onClick={() => askShiftAi(tab.hero.prompt)}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); askShiftAi(tab.hero.prompt); } }}
         >
+          {/* Subtle Matisse-inspired chunky geometric artwork */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 200 200"
+            style={{ position: "absolute", right: -26, top: -22, width: 150, height: 150, opacity: 0.24, pointerEvents: "none" }}
+          >
+            <path d="M40 160 C40 70, 120 20, 180 40 L180 160 Z" fill="#5938B7" />
+            <circle cx="62" cy="56" r="24" fill="#FFFFFF" />
+          </svg>
           <div className="brix-agent-card__kicker">
             <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2.2} />
             <span>{tab.hero.kicker}</span>
@@ -433,20 +442,28 @@ export default function ShiftOverviewWorkspace({
           </div>
         </motion.article>
 
-        {/* 6. Meeting / Reconciliation Card (Exact Brix Secondary Card) */}
+        {/* 6. Evening Afterglow Meeting / Reconciliation Card */}
         <motion.article
           variants={STAGGER_CARD}
           whileHover={{ y: -3 }}
           whileTap={{ scale: 0.985 }}
           transition={BRIX_SPRING.snappy}
-          className="brix-agent-card"
+          className="brix-agent-card shift-card-afterglow"
           onClick={() => askShiftAi(tab.meeting.prompt)}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); askShiftAi(tab.meeting.prompt); } }}
         >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 200 200"
+            style={{ position: "absolute", right: -24, bottom: -24, width: 144, height: 144, opacity: 0.22, pointerEvents: "none" }}
+          >
+            <rect x="40" y="40" width="120" height="120" rx="44" fill="#B1D8FC" />
+            <circle cx="52" cy="148" r="28" fill="#FFCF25" />
+          </svg>
           <div className="brix-agent-card__kicker">
-            <span className="brix-agent-dot brix-agent-dot--green" />
+            <span className="brix-agent-dot" style={{ background: "#FFCF25" }} />
             <span>{tab.meeting.kicker}</span>
           </div>
           <h3 className="brix-agent-card__title">{tab.meeting.title}</h3>

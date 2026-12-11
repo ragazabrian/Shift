@@ -1,7 +1,116 @@
-/* Shift OS · Additional Layout & Module Styles (Extending Brix Design System)
- * Single Font: Inter (400 / 500 / 600 only) · Borderless Apple Cards · 26px Radius · Sovereign Blue #296ef1
+/* Shift OS · Daylight Work-Cycle Identity (Extending Brix Apple-Native Design System)
+ * Morning Gold #FFCF25 · Midday Seltzer #B1D8FC / #296EF1 · Evening Afterglow #5938B7 · Carbon #1B1B1B
+ * Editorial Display Headings (Fraunces) + Clean UI Sans (Inter) · Borderless 26px Cards · Pill Buttons
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
+
+:root {
+  --shift-carbon: #1b1b1b;
+  --shift-cream: #faf8f4;
+  --shift-morning: #ffcf25;
+  --shift-morning-soft: #fff5cc;
+  --shift-seltzer: #b1d8fc;
+  --shift-blue: #296ef1;
+  --shift-afterglow: #5938b7;
+  --shift-lavender: #ede8fc;
+  --shift-display-font: "Fraunces", Georgia, serif;
+}
+
+html[data-theme="light"] {
+  --brix-bg: #f6f4ef;
+  --brix-panel: #ffffff;
+  --brix-surface: #ffffff;
+  --brix-surface-2: #f1eee7;
+  --brix-ink: #1b1b1b;
+  --brix-muted: #5c5a55;
+}
+
+html[data-theme="dark"] {
+  --brix-bg: #111113;
+  --brix-panel: #1b1b1f;
+  --brix-surface: #1b1b1f;
+  --brix-surface-2: #24242a;
+  --brix-ink: #f7f6f2;
+  --brix-muted: #a4a29c;
+}
+
+.brix-content h1,
+.shift-display-heading {
+  font-family: var(--shift-display-font);
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+/* Friendly Pill Buttons */
+.brix-btn {
+  border-radius: 999px !important;
+}
+
+/* Morning Gold Hero Card (Replaces Lime with Warm Daylight Morning Gold + Matisse Shapes) */
+.shift-hero-morning {
+  background: var(--shift-morning) !important;
+  color: var(--shift-carbon) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.shift-hero-morning .brix-agent-card__kicker,
+.shift-hero-morning .brix-agent-card__title,
+.shift-hero-morning .brix-agent-card__foot strong,
+.shift-hero-morning .brix-agent-card__foot span {
+  color: var(--shift-carbon) !important;
+  position: relative;
+  z-index: 2;
+}
+
+.shift-hero-morning .brix-agent-card__title {
+  font-family: var(--shift-display-font);
+  font-weight: 500;
+}
+
+/* Evening Afterglow Purple Accent Card */
+.shift-card-afterglow {
+  background: linear-gradient(145deg, #432696 0%, #5938b7 58%, #6d4cd1 100%) !important;
+  color: #ffffff !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.shift-card-afterglow .brix-agent-card__kicker,
+.shift-card-afterglow .brix-agent-card__title,
+.shift-card-afterglow .brix-agent-card__foot strong,
+.shift-card-afterglow .brix-agent-card__foot span {
+  color: #ffffff !important;
+  position: relative;
+  z-index: 2;
+}
+
+.shift-card-afterglow .brix-agent-card__title {
+  font-family: var(--shift-display-font);
+  font-weight: 500;
+}
+
+/* Soft Lavender & Seltzer Badges */
+.shift-pill--purple {
+  background: rgba(89, 56, 183, 0.16);
+  color: #7c5ce0;
+}
+
+html[data-theme="light"] .shift-pill--purple {
+  background: var(--shift-lavender);
+  color: var(--shift-afterglow);
+}
+
+.shift-pill--gold {
+  background: rgba(255, 207, 37, 0.22);
+  color: #9a6700;
+}
+
+html[data-theme="dark"] .shift-pill--gold {
+  background: rgba(255, 207, 37, 0.18);
+  color: #ffcf25;
+}
 
 .shift-shell {
   display: flex;
@@ -279,9 +388,9 @@
   white-space: nowrap;
 }
 
-/* Web-Bundy Live Clock Card */
+/* Web-Bundy Live Clock Card (Evening Afterglow -> Midday Seltzer Daylight Gradient) */
 .shift-bundy-card {
-  background: linear-gradient(145deg, #102a63 0%, #1d4ed8 55%, #296ef1 100%);
+  background: linear-gradient(140deg, #1b1b1b 0%, #3d248a 42%, #296ef1 100%);
   color: #ffffff;
   border-radius: 26px;
   padding: 22px 24px;
@@ -289,6 +398,8 @@
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  position: relative;
+  overflow: hidden;
 }
 
 .shift-bundy-time {
