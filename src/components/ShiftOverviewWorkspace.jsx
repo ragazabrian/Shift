@@ -608,10 +608,9 @@ export default function ShiftOverviewWorkspace({
           ))}
         </div>
 
-        {/* Exact BetterGov / Brix Pill Chat Input Bar (No rectangular focus ring) */}
+        {/* Exact BetterGov / Brix Pill Chat Input Bar (Zero inner rectangular focus ring) */}
         <form
-          className="brix-overview-chatbar"
-          style={{ position: "static", width: "100%", maxWidth: "100%", margin: 0 }}
+          className="shift-chat-pill"
           onSubmit={(e) => {
             e.preventDefault();
             askShiftAi();
@@ -633,7 +632,7 @@ export default function ShiftOverviewWorkspace({
           />
           <button
             type="button"
-            className="brix-overview-chatbar__icon"
+            className="shift-chat-icon-btn"
             title="Open Payroll Register"
             onClick={() => onNavigate("payroll")}
           >
@@ -641,13 +640,13 @@ export default function ShiftOverviewWorkspace({
           </button>
           <button
             type="button"
-            className="brix-overview-chatbar__icon"
+            className="shift-chat-icon-btn"
             title="Start Shift Live Voice"
             onClick={() => setLiveVoiceOpen((v) => !v)}
           >
             <HugeiconsIcon icon={Mic01Icon} size={16} />
           </button>
-          <button type="submit" className="brix-overview-chatbar__send" aria-label="Send">
+          <button type="submit" className="shift-chat-send-btn" aria-label="Send">
             <HugeiconsIcon icon={ArrowUp01Icon} size={16} />
           </button>
         </form>
