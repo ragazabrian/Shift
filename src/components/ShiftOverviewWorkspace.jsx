@@ -315,27 +315,18 @@ export default function ShiftOverviewWorkspace({
           </div>
         </motion.article>
 
-        {/* 2. Morning Gold Suggested Task Hero Card (Daylight Palette + Chunky Modernist Shapes) */}
+        {/* 2. Electric-Lime Suggested Task Hero Card (Exact Brix Hero Card) */}
         <motion.article
           variants={STAGGER_CARD}
           whileHover={{ y: -3 }}
           whileTap={{ scale: 0.985 }}
           transition={BRIX_SPRING.snappy}
-          className="brix-agent-card shift-hero-morning"
+          className="brix-agent-card brix-agent-card--lime"
           onClick={() => askShiftAi(tab.hero.prompt)}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); askShiftAi(tab.hero.prompt); } }}
         >
-          {/* Subtle Matisse-inspired chunky geometric artwork */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 200 200"
-            style={{ position: "absolute", right: -26, top: -22, width: 150, height: 150, opacity: 0.24, pointerEvents: "none" }}
-          >
-            <path d="M40 160 C40 70, 120 20, 180 40 L180 160 Z" fill="#5938B7" />
-            <circle cx="62" cy="56" r="24" fill="#FFFFFF" />
-          </svg>
           <div className="brix-agent-card__kicker">
             <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2.2} />
             <span>{tab.hero.kicker}</span>
@@ -428,42 +419,34 @@ export default function ShiftOverviewWorkspace({
             <button
               type="button"
               onClick={onToggleClock}
-              style={{ minHeight: 40, padding: "0 18px", borderRadius: 9999, border: "1px solid #ffe27c", background: "#ffe27c", color: "#111111", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
+              style={{ minHeight: 34, padding: "0 14px", borderRadius: 999, border: "none", background: "#ffffff", color: "#1d4ed8", fontWeight: 600, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}
             >
               {clockedIn ? "Clock Out" : "Clock In"}
             </button>
             <button
               type="button"
               onClick={() => onNavigate("shifts")}
-              style={{ minHeight: 40, padding: "0 16px", borderRadius: 9999, border: "1px solid #ffe27c", background: "#1b1b1b", color: "#ffe27c", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
+              style={{ minHeight: 34, padding: "0 12px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.28)", background: "rgba(255,255,255,0.12)", color: "#ffffff", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}
             >
               Shift Roster
             </button>
           </div>
         </motion.article>
 
-        {/* 6. Evening Afterglow Meeting / Reconciliation Card */}
+        {/* 6. Meeting / Reconciliation Card (Exact Brix Secondary Card) */}
         <motion.article
           variants={STAGGER_CARD}
           whileHover={{ y: -3 }}
           whileTap={{ scale: 0.985 }}
           transition={BRIX_SPRING.snappy}
-          className="brix-agent-card shift-card-afterglow"
+          className="brix-agent-card"
           onClick={() => askShiftAi(tab.meeting.prompt)}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); askShiftAi(tab.meeting.prompt); } }}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 200 200"
-            style={{ position: "absolute", right: -24, bottom: -24, width: 144, height: 144, opacity: 0.22, pointerEvents: "none" }}
-          >
-            <rect x="40" y="40" width="120" height="120" rx="44" fill="#B1D8FC" />
-            <circle cx="52" cy="148" r="28" fill="#FFCF25" />
-          </svg>
           <div className="brix-agent-card__kicker">
-            <span className="brix-agent-dot" style={{ background: "#FFCF25" }} />
+            <span className="brix-agent-dot brix-agent-dot--green" />
             <span>{tab.meeting.kicker}</span>
           </div>
           <h3 className="brix-agent-card__title">{tab.meeting.title}</h3>
@@ -589,13 +572,12 @@ export default function ShiftOverviewWorkspace({
               key={m.id}
               style={{
                 alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                background: m.role === "user" ? "#1b1b1b" : "#f4f4f5",
-                color: m.role === "user" ? "#ffe27c" : "#000000",
-                border: m.role === "user" ? "1px solid #ffe27c" : "1px solid rgba(27,27,27,0.12)",
-                padding: "12px 16px",
-                borderRadius: 16,
-                fontSize: 14,
-                lineHeight: 1.6,
+                background: m.role === "user" ? "#296ef1" : "var(--brix-surface-2)",
+                color: m.role === "user" ? "#ffffff" : "var(--brix-ink)",
+                padding: "11px 15px",
+                borderRadius: 20,
+                fontSize: 13,
+                lineHeight: 1.5,
                 maxWidth: "88%",
                 display: "flex",
                 flexDirection: "column",
