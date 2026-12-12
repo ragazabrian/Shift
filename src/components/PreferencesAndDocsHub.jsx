@@ -119,23 +119,39 @@ export default function PreferencesAndDocsHub({ mode = "preferences", onNotify }
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{panel.title}</div>
                   <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{panel.sub}</div>
                 </div>
-                <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, cursor: "pointer" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--brix-muted)" }}>
                   <span>All</span>
-                  <input type="checkbox" checked={allOn} onChange={() => toggleAll(panel.set, panel.state)} style={{ accentColor: "#296ef1", width: 18, height: 18 }} />
-                </label>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={allOn}
+                    aria-label={`Toggle all ${panel.title}`}
+                    className={`shift-ios-switch ${allOn ? "is-on" : ""}`}
+                    onClick={() => toggleAll(panel.set, panel.state)}
+                  >
+                    <span className="shift-ios-switch__thumb" />
+                  </button>
+                </div>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {PREF_ITEMS.map((item) => (
-                  <label key={item} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 12, background: "var(--brix-surface-2)", cursor: "pointer", fontSize: 13 }}>
-                    <span>{item}</span>
-                    <input
-                      type="checkbox"
-                      checked={!!panel.state[item]}
-                      onChange={() => panel.set((prev) => ({ ...prev, [item]: !prev[item] }))}
-                      style={{ accentColor: "#296ef1", width: 17, height: 17 }}
-                    />
-                  </label>
-                ))}
+                {PREF_ITEMS.map((item) => {
+                  const isOn = !!panel.state[item];
+                  return (
+                    <div key={item} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 12px", borderRadius: 14, background: "var(--brix-surface-2)", fontSize: 13 }}>
+                      <span>{item}</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isOn}
+                        aria-label={`${panel.title}: ${item}`}
+                        className={`shift-ios-switch ${isOn ? "is-on" : ""}`}
+                        onClick={() => panel.set((prev) => ({ ...prev, [item]: !prev[item] }))}
+                      >
+                        <span className="shift-ios-switch__thumb" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           );

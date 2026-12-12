@@ -291,22 +291,23 @@ export default function ShiftOverviewWorkspace({
         <section className="brix-card shift-dash-card" style={{ gap: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <span className="shift-card-kicker">CALENDAR</span>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               {[
-                { key: "Holiday", color: "#64748b" },
+                { key: "Holiday", color: "#296ef1" },
                 { key: "Leave", color: "#10b981" },
                 { key: "OB", color: "#f59e0b" },
                 { key: "OT", color: "#ef4444" }
               ].map((f) => (
-                <label key={f.key} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, color: "var(--brix-muted)", cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    checked={calFilters[f.key]}
-                    onChange={() => setCalFilters((prev) => ({ ...prev, [f.key]: !prev[f.key] }))}
-                    style={{ accentColor: f.color }}
-                  />
+                <button
+                  key={f.key}
+                  type="button"
+                  aria-pressed={calFilters[f.key]}
+                  className={`shift-filter-chip ${calFilters[f.key] ? "is-active" : ""}`}
+                  onClick={() => setCalFilters((prev) => ({ ...prev, [f.key]: !prev[f.key] }))}
+                >
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: f.color }} />
                   <span>{f.key}</span>
-                </label>
+                </button>
               ))}
               <button
                 type="button"
