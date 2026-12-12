@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Clock01Icon, Download01Icon, RefreshIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { BIOMETRIC_DEVICES } from "../data/shiftData.js";
 import { buildCsv, triggerDownload } from "../services/phPayrollEngine.js";
+import ShiftSmartTable from "./ShiftSmartTable.jsx";
 
 const GEO_ZONES = [
   "BGC Taguig HQ (14.5515, 121.0509)",
@@ -144,58 +145,58 @@ export default function AttendanceAndBundyHub({
           </button>
         </div>
 
-        <div className="shift-table-wrap">
-          <table className="shift-table">
-            <thead>
-              <tr>
-                <th>Employee</th>
-                <th>Shift</th>
-                <th>Time In</th>
-                <th>Time Out</th>
-                <th>Source &amp; Geo-Tag</th>
-                <th className="num">Late (m)</th>
-                <th className="num">OT (h)</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dtrLogs.map((log) => (
-                <tr key={log.id}>
-                  <td>
-                    <div style={{ fontWeight: 500 }}>{log.name}</div>
-                    <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{log.date}</div>
-                  </td>
-                  <td><span className="shift-pill shift-pill--muted">{log.shift}</span></td>
-                  <td style={{ fontVariantNumeric: "tabular-nums" }}>{log.timeIn}</td>
-                  <td style={{ fontVariantNumeric: "tabular-nums" }}>{log.timeOut}</td>
-                  <td>
-                    <div style={{ fontSize: 12.5 }}>{log.source}</div>
-                    <div style={{ fontSize: 11, color: "var(--brix-muted)" }}>{log.geo}</div>
-                  </td>
-                  <td className="num" style={{ color: log.lateMins > 0 ? "#ef4444" : "var(--brix-muted)" }}>{log.lateMins}</td>
-                  <td className="num" style={{ color: log.otHours > 0 ? "#296ef1" : "var(--brix-muted)" }}>{log.otHours}</td>
-                  <td>
-                    <span className={`shift-pill ${log.status === "Verified" ? "shift-pill--green" : "shift-pill--amber"}`}>
-                      {log.status}
-                    </span>
-                  </td>
-                  <td>
-                    {log.status !== "Verified" ? (
-                      <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => onVerifyDtr(log.id)}>
-                        <HugeiconsIcon icon={Tick02Icon} size={13} /> Verify
-                      </button>
-                    ) : (
-                      <span style={{ fontSize: 12, color: "var(--brix-muted)", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <HugeiconsIcon icon={Clock01Icon} size={13} /> Synced
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ShiftSmartTable
+          tableId="dtr-attendance"
+          rowKey="id"
+          rows={dtrLogs}
+          exportFilename="Shift_DTR_Attendance_Log.csv"
+          onNotify={onNotify}
+          columns={[
+            {
+              key: "name",
+              label: "Employee",
+              render: (log) => (
+                <div>
+                  <div style={{ fontWeight: 500 }}>{log.name}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{log.date}</div>
+                </div>
+              )
+            },
+            { key: "shift", label: "Shift", render: (log) => <span className="shift-pill shift-pill--muted">{log.shift}</span> },
+            { key: "timeIn", label: "Time In", render: (log) => <span style={{ fontVariantNumeric: "tabular-nums" }}>{log.timeIn}</span> },
+            { key: "timeOut", label: "Time Out", render: (log) => <span style={{ fontVariantNumeric: "tabular-nums" }}>{log.timeOut}</span> },
+            {
+              key: "source",
+              label: "Source & Geo-Tag",
+              exportValue: (l) => `${l.source} (${l.geo})`,
+              render: (log) => (
+                <div>
+                  <div style={{ fontSize: 12.5 }}>{log.source}</div>
+                  <div style={{ fontSize: 11, color: "var(--brix-muted)" }}>{log.geo}</div>
+                </div>
+              )
+            },
+            { key: "lateMins", label: "Late (m)", align: "right", render: (log) => <span style={{ color: log.lateMins > 0 ? "#ef4444" : "var(--brix-muted)" }}>{log.lateMins}</span> },
+            { key: "otHours", label: "OT (h)", align: "right", render: (log) => <span style={{ color: log.otHours > 0 ? "#296ef1" : "var(--brix-muted)" }}>{log.otHours}</span> },
+            { key: "status", label: "Status", render: (log) => <span className={`shift-pill ${log.status === "Verified" ? "shift-pill--green" : "shift-pill--amber"}`}>{log.status}</span> },
+            {
+              key: "actions",
+              label: "Action",
+              sortable: false,
+              noExport: true,
+              render: (log) =>
+                log.status !== "Verified" ? (
+                  <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => onVerifyDtr(log.id)}>
+                    <HugeiconsIcon icon={Tick02Icon} size={13} /> Verify
+                  </button>
+                ) : (
+                  <span style={{ fontSize: 12, color: "var(--brix-muted)", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    <HugeiconsIcon icon={Clock01Icon} size={13} /> Synced
+                  </span>
+                )
+            }
+          ]}
+        />
       </section>
     </div>
   );

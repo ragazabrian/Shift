@@ -5,6 +5,7 @@ import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import ShiftSmartTable from "./ShiftSmartTable.jsx";
 
 const TABS = [
   { id: "all", label: "All Filings" },
@@ -141,55 +142,47 @@ export default function FilingsSuiteHub({
           />
         </div>
 
-        <div className="shift-table-wrap">
-          <table className="shift-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Employee</th>
-                <th>{tab === "leave" ? "Leave Type" : tab === "update201" ? "201 Field Change" : tab === "timelog" ? "Time Log Type" : "Type"}</th>
-                <th>Scope / Hours</th>
-                <th>Details / Reason</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((r) => (
-                <tr key={r.id}>
-                  <td style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{r.dateRange}</td>
-                  <td style={{ fontWeight: 500 }}>{r.employeeName}</td>
-                  <td><span className="shift-pill shift-pill--blue">{r.type}</span></td>
-                  <td style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{r.hoursOrDays}</td>
-                  <td style={{ fontSize: 12.5, color: "var(--brix-muted)", maxWidth: 280 }}>{r.reason}</td>
-                  <td>
-                    <span className={`shift-pill ${r.status === "Approved" ? "shift-pill--green" : r.status === "Pending" ? "shift-pill--amber" : "shift-pill--red"}`}>
-                      {r.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" disabled={r.status === "Approved"} onClick={() => onActRequest(r.id, "Approved")}>
-                        <HugeiconsIcon icon={Tick02Icon} size={13} />
-                      </button>
-                      <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={r.status === "Rejected"} onClick={() => onActRequest(r.id, "Rejected")}>
-                        <HugeiconsIcon icon={Cancel01Icon} size={13} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {visible.length === 0 && (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: "center", padding: "32px 16px", color: "var(--brix-muted)" }}>
-                    <div style={{ fontWeight: 600, color: "var(--brix-ink)", marginBottom: 4 }}>No filings found</div>
-                    <div>Nothing was filed for these dates and filters.</div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <ShiftSmartTable
+          tableId={`filings-${tab}`}
+          rowKey="id"
+          rows={visible}
+          exportFilename={`Shift_Filings_${tab}.csv`}
+          onNotify={onNotify}
+          emptyTitle="No filings found"
+          emptySub="Nothing was filed for these dates and filters."
+          columns={[
+            { key: "dateRange", label: "Date", render: (r) => <span style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{r.dateRange}</span> },
+            { key: "employeeName", label: "Employee", render: (r) => <span style={{ fontWeight: 500 }}>{r.employeeName}</span> },
+            { key: "type", label: tab === "leave" ? "Leave Type" : tab === "update201" ? "201 Field Change" : "Type", render: (r) => <span className="shift-pill shift-pill--blue">{r.type}</span> },
+            { key: "hoursOrDays", label: "Scope / Hours" },
+            { key: "reason", label: "Details / Reason", render: (r) => <span style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{r.reason}</span> },
+            {
+              key: "status",
+              label: "Status",
+              render: (r) => (
+                <span className={`shift-pill ${r.status === "Approved" ? "shift-pill--green" : r.status === "Pending" ? "shift-pill--amber" : "shift-pill--red"}`}>
+                  {r.status}
+                </span>
+              )
+            },
+            {
+              key: "actions",
+              label: "Action",
+              sortable: false,
+              noExport: true,
+              render: (r) => (
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" disabled={r.status === "Approved"} onClick={() => onActRequest(r.id, "Approved")}>
+                    <HugeiconsIcon icon={Tick02Icon} size={13} />
+                  </button>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={r.status === "Rejected"} onClick={() => onActRequest(r.id, "Rejected")}>
+                    <HugeiconsIcon icon={Cancel01Icon} size={13} />
+                  </button>
+                </div>
+              )
+            }
+          ]}
+        />
       </section>
 
       {/* Portaled File Request Modal */}

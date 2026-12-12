@@ -369,31 +369,6 @@ export default function ShiftOverviewWorkspace({
           </section>
         </div>
       </div>
-
-      {/* 3. Single Compact Shift AI Ask Pill (Expands only when answered) */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {aiReply && (
-          <div className="shift-banner shift-banner--blue" role="status">
-            <span>{aiReply}</span>
-            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAiReply(null)} aria-label="Dismiss reply">
-              <HugeiconsIcon icon={Cancel01Icon} size={13} />
-            </button>
-          </div>
-        )}
-        <form className="shift-chat-pill" onSubmit={askQuickAi}>
-          <img src="./ai/bot-idle.svg" alt="" width={26} height={26} style={{ borderRadius: 8, flexShrink: 0 }} />
-          <input
-            type="text"
-            value={chatInput}
-            onChange={(e) => setChatInput(e.target.value)}
-            placeholder="Ask Shift AI about payroll, pending filings, or 13th-month pay..."
-            aria-label="Ask Shift AI"
-          />
-          <button type="submit" className="shift-chat-send-btn" aria-label="Send">
-            <HugeiconsIcon icon={ArrowUp01Icon} size={16} />
-          </button>
-        </form>
-      </div>
     </div>
   );
 }

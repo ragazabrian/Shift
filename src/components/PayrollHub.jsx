@@ -22,6 +22,7 @@ import {
   fmtPhp,
   triggerDownload
 } from "../services/phPayrollEngine.js";
+import ShiftSmartTable from "./ShiftSmartTable.jsx";
 
 const PAY_STEPS = [
   { id: 1, label: "1. DTR & Biometrics" },
@@ -417,131 +418,70 @@ export default function PayrollHub({
           )}
         </div>
 
-        {/* Flush Payroll Register Table with Reconciliation Footer */}
-        {visibleRows.length === 0 ? (
-          <div style={{ padding: "36px 20px", textAlign: "center", borderRadius: 18, background: "var(--brix-surface-2)" }}>
-            <div style={{ fontSize: 15, fontWeight: 600 }}>No matching employees in this payroll view</div>
-            <p style={{ margin: "4px 0 14px", fontSize: 13, color: "var(--brix-muted)" }}>
-              Try clearing your search query, department, or bank rail filter.
-            </p>
-            <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={clearFilters}>
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="shift-table-wrap">
-            <table className="shift-table">
-              <thead>
-                <tr>
-                  <th>Employee</th>
-                  <th>Cost Center</th>
-                  <th className="num">Basic</th>
-                  <th className="num">OT (h)</th>
-                  <th className="num">ND (h)</th>
-                  <th className="num">Late (m)</th>
-                  <th className="num">Retro / Adj</th>
-                  <th className="num">Gross Pay</th>
-                  <th className="num">Gov Ded.</th>
-                  <th className="num">BIR Tax</th>
-                  <th className="num">Net Pay</th>
-                  <th>Payslip</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((r) => {
-                  const adj = adjustments[r.employeeId] || {};
-                  const locked = runStatus === "Approved";
-                  return (
-                    <tr key={r.employeeId}>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>{r.name}</div>
-                        <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{r.employeeCode} · {r.bank}</div>
-                      </td>
-                      <td style={{ fontSize: 12, color: "var(--brix-muted)" }}>{r.costCenter}</td>
-                      <td className="num">{fmtPhp(r.periodBasic)}</td>
-                      <td className="num">
-                        <input
-                          type="number"
-                          min={0}
-                          max={80}
-                          disabled={locked}
-                          aria-label={`Overtime hours for ${r.name}`}
-                          value={adj.otHours ?? r.otHours}
-                          onChange={(e) => onUpdateAdjustment(r.employeeId, { otHours: clampNum(e.target.value, 0, 80) })}
-                          className="shift-input shift-cell-input"
-                        />
-                      </td>
-                      <td className="num">
-                        <input
-                          type="number"
-                          min={0}
-                          max={80}
-                          disabled={locked}
-                          aria-label={`Night differential hours for ${r.name}`}
-                          value={adj.nightDiffHours ?? r.nightDiffHours}
-                          onChange={(e) => onUpdateAdjustment(r.employeeId, { nightDiffHours: clampNum(e.target.value, 0, 80) })}
-                          className="shift-input shift-cell-input"
-                        />
-                      </td>
-                      <td className="num">
-                        <input
-                          type="number"
-                          min={0}
-                          max={480}
-                          disabled={locked}
-                          aria-label={`Late minutes for ${r.name}`}
-                          value={adj.lateMins ?? r.lateMins}
-                          onChange={(e) => onUpdateAdjustment(r.employeeId, { lateMins: clampNum(e.target.value, 0, 480) })}
-                          className="shift-input shift-cell-input"
-                        />
-                      </td>
-                      <td className="num">
-                        <input
-                          type="number"
-                          step={500}
-                          min={-50000}
-                          max={500000}
-                          disabled={locked}
-                          aria-label={`Retroactive pay adjustment for ${r.name}`}
-                          value={adj.retroPay ?? 0}
-                          onChange={(e) => onUpdateAdjustment(r.employeeId, { retroPay: clampNum(e.target.value, -50000, 500000) })}
-                          className="shift-input shift-cell-input shift-cell-input--wide"
-                        />
-                      </td>
-                      <td className="num" style={{ fontWeight: 500 }}>{fmtPhp(r.grossPay)}</td>
-                      <td className="num" style={{ color: "var(--brix-muted)" }}>
-                        {fmtPhp(r.sssEe + r.philHealthEe + r.pagIbigEe + r.mp2Ee)}
-                      </td>
-                      <td className="num" style={{ color: "var(--brix-muted)" }}>{fmtPhp(r.withholdingTax)}</td>
-                      <td className="num" style={{ fontWeight: 600, color: "#296ef1" }}>{fmtPhp(r.netPay)}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="brix-btn brix-btn--ghost brix-btn--sm"
-                          onClick={() => setSelectedSlipId(r.employeeId)}
-                        >
-                          View Slip
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-              <tfoot>
-                <tr className="shift-table-totals">
-                  <td colSpan={2}>Totals ({visibleRows.length} employees)</td>
-                  <td className="num">{fmtPhp(totals.basic)}</td>
-                  <td colSpan={4} className="num" style={{ color: "var(--brix-muted)", fontSize: 11.5 }}>ER Statutory: {fmtPhp(totals.erShare)}</td>
-                  <td className="num">{fmtPhp(totals.gross)}</td>
-                  <td className="num">{fmtPhp(totals.sss + totals.philHealth + totals.pagIbig)}</td>
-                  <td className="num">{fmtPhp(totals.tax)}</td>
-                  <td className="num" style={{ color: "#296ef1" }}>{fmtPhp(totals.net)}</td>
-                  <td />
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        )}
+        {/* Smart Draggable, Resizable, Inline-Editable Payroll Register Table */}
+        <ShiftSmartTable
+          tableId="payroll-register"
+          rowKey="employeeId"
+          rows={visibleRows}
+          exportFilename={`Shift_Payroll_Register_${cutoffLabel.replace(/\s+/g, "_")}.csv`}
+          onNotify={onNotify}
+          emptyTitle="No matching employees in this payroll view"
+          emptySub="Try clearing your search query, department, or bank rail filter."
+          onCellEdit={runStatus === "Approved" ? undefined : (empId, colKey, val) => {
+            if (colKey === "otHours") onUpdateAdjustment(empId, { otHours: clampNum(val, 0, 80) });
+            else if (colKey === "nightDiffHours") onUpdateAdjustment(empId, { nightDiffHours: clampNum(val, 0, 80) });
+            else if (colKey === "lateMins") onUpdateAdjustment(empId, { lateMins: clampNum(val, 0, 480) });
+            else if (colKey === "retroPay") onUpdateAdjustment(empId, { retroPay: clampNum(val, -50000, 500000) });
+          }}
+          columns={[
+            {
+              key: "name",
+              label: "Employee",
+              exportValue: (r) => `${r.name} (${r.employeeCode})`,
+              render: (r) => (
+                <div>
+                  <div style={{ fontWeight: 500 }}>{r.name}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{r.employeeCode} · {r.bank}</div>
+                </div>
+              )
+            },
+            { key: "costCenter", label: "Cost Center", render: (r) => <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>{r.costCenter}</span> },
+            { key: "periodBasic", label: "Basic", align: "right", render: (r) => fmtPhp(r.periodBasic) },
+            { key: "otHours", label: "OT (h)", align: "right", editable: true, editType: "number", render: (r) => <span className="shift-pill shift-pill--muted">{r.otHours}h</span> },
+            { key: "nightDiffHours", label: "ND (h)", align: "right", editable: true, editType: "number", render: (r) => <span className="shift-pill shift-pill--muted">{r.nightDiffHours}h</span> },
+            { key: "lateMins", label: "Late (m)", align: "right", editable: true, editType: "number", render: (r) => <span style={{ color: r.lateMins > 0 ? "#ef4444" : "var(--brix-muted)" }}>{r.lateMins}m</span> },
+            { key: "retroPay", label: "Retro / Adj", align: "right", editable: true, editType: "number", render: (r) => fmtPhp(r.retroPay) },
+            { key: "grossPay", label: "Gross Pay", align: "right", render: (r) => <span style={{ fontWeight: 500 }}>{fmtPhp(r.grossPay)}</span> },
+            { key: "govDed", label: "Gov Ded.", align: "right", sortValue: (r) => r.sssEe + r.philHealthEe + r.pagIbigEe + r.mp2Ee, exportValue: (r) => (r.sssEe + r.philHealthEe + r.pagIbigEe + r.mp2Ee).toFixed(2), render: (r) => <span style={{ color: "var(--brix-muted)" }}>{fmtPhp(r.sssEe + r.philHealthEe + r.pagIbigEe + r.mp2Ee)}</span> },
+            { key: "withholdingTax", label: "BIR Tax", align: "right", render: (r) => <span style={{ color: "var(--brix-muted)" }}>{fmtPhp(r.withholdingTax)}</span> },
+            { key: "netPay", label: "Net Pay", align: "right", render: (r) => <span style={{ fontWeight: 600, color: "#296ef1" }}>{fmtPhp(r.netPay)}</span> },
+            {
+              key: "actions",
+              label: "Payslip",
+              sortable: false,
+              noExport: true,
+              render: (r) => (
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setSelectedSlipId(r.employeeId)}>
+                  View Slip
+                </button>
+              )
+            }
+          ]}
+          renderFooter={(visCols) => (
+            <tr className="shift-table-totals">
+              {visCols.map((c, idx) => {
+                if (idx === 0) return <td key={c.key}>Totals ({visibleRows.length})</td>;
+                if (c.key === "periodBasic") return <td key={c.key} className="num">{fmtPhp(totals.basic)}</td>;
+                if (c.key === "grossPay") return <td key={c.key} className="num">{fmtPhp(totals.gross)}</td>;
+                if (c.key === "govDed") return <td key={c.key} className="num">{fmtPhp(totals.sss + totals.philHealth + totals.pagIbig)}</td>;
+                if (c.key === "withholdingTax") return <td key={c.key} className="num">{fmtPhp(totals.tax)}</td>;
+                if (c.key === "netPay") return <td key={c.key} className="num" style={{ color: "#296ef1" }}>{fmtPhp(totals.net)}</td>;
+                if (c.key === "costCenter") return <td key={c.key} style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>ER Statutory: {fmtPhp(totals.erShare)}</td>;
+                return <td key={c.key} />;
+              })}
+            </tr>
+          )}
+        />
       </section>
 
       {/* 5. Portaled Digital Payslip Modal (Sequential Prev/Next + Employer Share + Print/Download) */}

@@ -42,6 +42,7 @@ import PayslipGeneratorHub from "./components/PayslipGeneratorHub.jsx";
 import FilingsSuiteHub from "./components/FilingsSuiteHub.jsx";
 import HrRecordsSuiteHub from "./components/HrRecordsSuiteHub.jsx";
 import PreferencesAndDocsHub from "./components/PreferencesAndDocsHub.jsx";
+import ShiftFloatingAiBot from "./components/ShiftFloatingAiBot.jsx";
 
 import {
   COMPANIES,
@@ -183,6 +184,7 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [whatsNewSeen, setWhatsNewSeen] = useState(false);
+  const [aiBotOpen, setAiBotOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -413,10 +415,10 @@ export default function App() {
           })}
           <button
             type="button"
-            className="brix-rail__btn"
+            className={`brix-rail__btn ${aiBotOpen ? "is-active" : ""}`}
             title="Ask Shift AI"
             aria-label="Ask Shift AI"
-            onClick={() => navigateTo("overview")}
+            onClick={() => setAiBotOpen((v) => !v)}
           >
             <span className="brix-rail__icon-wrap">
               <img src="./ai/bot-idle.svg" alt="Shift AI" className="brix-rail__mascot-img" />
@@ -993,6 +995,16 @@ export default function App() {
         </div>,
         document.body
       )}
+
+      {/* Floating Bottom-Right Shift AI Bot */}
+      <ShiftFloatingAiBot
+        open={aiBotOpen}
+        onToggle={() => setAiBotOpen((v) => !v)}
+        employees={visibleEmployees}
+        requests={requests}
+        dtrLogs={dtrLogs}
+        cutoffLabel={cutoffLabel}
+      />
 
       {/* Toast Notification */}
       {toast && (

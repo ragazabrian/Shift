@@ -7,6 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, Cancel01Icon, Download01Icon, File01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import CircleFlag from "./CircleFlag.jsx";
 import { buildCsv, fmtPhp, triggerDownload } from "../services/phPayrollEngine.js";
+import ShiftSmartTable from "./ShiftSmartTable.jsx";
 
 export default function EmployeeDirectoryHub({
   employees,
@@ -125,52 +126,64 @@ export default function EmployeeDirectoryHub({
           </div>
         </div>
 
-        <div className="shift-table-wrap">
-          <table className="shift-table">
-            <thead>
-              <tr>
-                <th>Employee</th>
-                <th>Role &amp; Department</th>
-                <th>Branch</th>
-                <th>Status</th>
-                <th className="num">Monthly Basic</th>
-                <th className="num">VL / SL</th>
-                <th>201 File</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((emp) => (
-                <tr key={emp.id}>
-                  <td>
-                    <div style={{ fontWeight: 500 }}>{emp.name}</div>
-                    <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{emp.code} · {emp.biometricId}</div>
-                  </td>
-                  <td>
-                    <div style={{ fontSize: 13 }}>{emp.role}</div>
-                    <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{emp.department} · {emp.costCenter}</div>
-                  </td>
-                  <td>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
-                      <CircleFlag code={emp.country || "PH"} size={15} /> {emp.branch}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`shift-pill ${emp.employmentType === "Regular" ? "shift-pill--green" : "shift-pill--blue"}`}>
-                      {emp.employmentType}
-                    </span>
-                  </td>
-                  <td className="num" style={{ fontWeight: 500 }}>{fmtPhp(emp.monthlyBasic)}</td>
-                  <td className="num" style={{ fontSize: 12, color: "var(--brix-muted)" }}>{emp.vlBalance}d / {emp.slBalance}d</td>
-                  <td>
-                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => { setPeekId(emp.id); setPeekTab("profile"); }}>
-                      Open 201
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ShiftSmartTable
+          tableId="employee-201"
+          rowKey="id"
+          rows={filtered}
+          exportFilename="Shift_Employee_201_Masterfile.csv"
+          onNotify={onNotify}
+          onCellEdit={(empId, key, val) => {
+            onUpdateEmployee(empId, { [key]: val });
+            onNotify?.(`Updated ${key} inline.`);
+          }}
+          columns={[
+            {
+              key: "name",
+              label: "Employee",
+              editable: true,
+              render: (emp) => (
+                <div>
+                  <div style={{ fontWeight: 500 }}>{emp.name}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{emp.code} · {emp.biometricId}</div>
+                </div>
+              )
+            },
+            { key: "role", label: "Role", editable: true },
+            { key: "department", label: "Department", editable: true },
+            {
+              key: "branch",
+              label: "Branch",
+              editable: true,
+              render: (emp) => (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
+                  <CircleFlag code={emp.country || "PH"} size={15} /> {emp.branch}
+                </span>
+              )
+            },
+            {
+              key: "employmentType",
+              label: "Status",
+              render: (emp) => (
+                <span className={`shift-pill ${emp.employmentType === "Regular" ? "shift-pill--green" : "shift-pill--blue"}`}>
+                  {emp.employmentType}
+                </span>
+              )
+            },
+            { key: "monthlyBasic", label: "Monthly Basic", align: "right", editable: true, editType: "number", render: (emp) => <span style={{ fontWeight: 500 }}>{fmtPhp(emp.monthlyBasic)}</span> },
+            { key: "vlBalance", label: "VL / SL", align: "right", exportValue: (e) => `${e.vlBalance} / ${e.slBalance}`, render: (emp) => <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>{emp.vlBalance}d / {emp.slBalance}d</span> },
+            {
+              key: "actions",
+              label: "201 File",
+              sortable: false,
+              noExport: true,
+              render: (emp) => (
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => { setPeekId(emp.id); setPeekTab("profile"); }}>
+                  Open 201
+                </button>
+              )
+            }
+          ]}
+        />
       </section>
 
       {/* Portaled Employee 201 Side Peek Drawer */}
