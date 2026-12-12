@@ -297,6 +297,210 @@
   color: var(--shift-on-primary) !important;
 }
 
+/* Pure Shift ESS Tri-Column Dashboard Layout (Bundy Clock · Monthly Calendar · Announcements/Timelog) */
+.shift-ess-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 18px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.shift-ess-dashboard-grid > * {
+  min-width: 0;
+}
+
+.shift-card-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--brix-muted);
+}
+
+.shift-bundy-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.shift-clock-readout {
+  font-size: clamp(32px, 3.2vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--brix-ink);
+}
+
+.shift-clock-sec {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--brix-muted);
+  margin-left: 2px;
+}
+
+.shift-punch-btn {
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #ffffff;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.shift-punch-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.shift-punch-btn--in {
+  background: #296ef1;
+}
+
+.shift-punch-btn--out {
+  background: #dc2626;
+}
+
+.shift-cal-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.shift-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.shift-cal-head {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--brix-muted);
+  margin-bottom: 6px;
+}
+
+.shift-cal-day {
+  position: relative;
+  height: 34px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--brix-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease;
+}
+
+.shift-cal-day:hover:not(:disabled) {
+  background: var(--brix-surface-2);
+}
+
+.shift-cal-day.is-outside {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.shift-cal-day.is-selected {
+  background: #296ef1;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.shift-cal-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #296ef1;
+  position: absolute;
+  bottom: 3px;
+}
+
+.shift-cal-day.is-selected .shift-cal-dot {
+  background: #ffffff;
+}
+
+.shift-cal-events {
+  border-left: 1px solid rgba(128, 128, 128, 0.14);
+  padding-left: 14px;
+  min-height: 180px;
+}
+
+.shift-period-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  height: 150px;
+  padding-top: 8px;
+}
+
+.shift-period-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+
+.shift-period-bar-track {
+  flex: 1;
+  width: 100%;
+  max-width: 34px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 10px;
+  background: var(--brix-surface-2);
+  overflow: hidden;
+}
+
+.shift-period-bar-fill {
+  width: 100%;
+  border-radius: 10px;
+  background: rgba(41, 110, 241, 0.28);
+  transition: height 0.25s ease;
+}
+
+.shift-period-bar-fill.is-current {
+  background: #296ef1;
+}
+
+@media (max-width: 1280px) {
+  .shift-ess-dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .shift-ess-dashboard-grid,
+  .shift-cal-split {
+    grid-template-columns: 1fr;
+  }
+  .shift-cal-events {
+    border-left: none;
+    border-top: 1px solid rgba(128, 128, 128, 0.14);
+    padding-left: 0;
+    padding-top: 12px;
+    min-height: auto;
+  }
+}
+
 /* Brix + BetterGov Overview Bento Grid (Zero Overlap, Zero Rigid Horizontal Overflow) */
 .shift-brix-bento {
   display: grid;
@@ -306,7 +510,7 @@
   align-items: stretch;
 }
 
-.shift-brix-bento > * {
+.shift-brix-bento>* {
   min-width: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -346,8 +550,8 @@
   width: 100%;
 }
 
-.shift-grid-2 > *,
-.shift-grid-3 > * {
+.shift-grid-2>*,
+.shift-grid-3>* {
   min-width: 0;
 }
 
@@ -868,10 +1072,10 @@
 }
 
 /* Segmented Pill Controls */
-  .shift-brix-bento,
-  .shift-grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.shift-brix-bento,
+.shift-grid-3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
 .shift-seg-btn {
   border: none;
@@ -902,10 +1106,12 @@
   .shift-kpi-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .shift-brix-bento,
   .shift-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .shift-brix-bento .brix-widget--weather-2col {
     grid-column: span 2 !important;
   }
@@ -915,30 +1121,36 @@
   .shift-grid-2 {
     grid-template-columns: 1fr;
   }
+
   .shift-content-canvas {
     padding: 14px 18px 48px !important;
   }
 }
 
 @media (max-width: 768px) {
+
   .shift-brix-bento,
   .shift-grid-3,
   .shift-payslip-grid {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+
   .shift-brix-bento .brix-widget--weather-2col {
     grid-column: span 1 !important;
   }
+
   .shift-content-canvas {
     padding: 12px 14px 96px !important;
   }
+
   .brix-card,
   .shift-kpi-card,
   .shift-brix-bento .brix-agent-card {
     padding: 16px 18px !important;
     border-radius: 22px !important;
   }
+
   .shift-mobile-bar {
     position: fixed;
     left: 10px;

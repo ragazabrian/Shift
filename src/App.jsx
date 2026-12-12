@@ -53,41 +53,41 @@ const SHIFT_SPRING = { type: "spring", stiffness: 420, damping: 32, mass: 0.7 };
 
 const NAV_GROUPS = [
   {
-    id: "workspace",
-    label: "Workspace",
+    id: "dashboard",
+    label: "Dashboard",
     icon: Home01Icon,
     items: [
-      { id: "overview", label: "Overview" },
+      { id: "overview", label: "Dashboard" },
       { id: "ess", label: "Employee Self-Service" }
     ]
   },
   {
     id: "payroll-suite",
-    label: "Payroll & Compliance",
+    label: "Payroll",
     icon: Chart01Icon,
     items: [
       { id: "payroll", label: "Payroll Processing" },
       { id: "thirteenth-loans", label: "13th-Month & Loans" },
-      { id: "compliance", label: "BIR & Gov Compliance" }
+      { id: "compliance", label: "BIR & Gov Reports" }
     ]
   },
   {
-    id: "time-shifts",
-    label: "Time & Shifts",
+    id: "filing",
+    label: "Filing",
     icon: Clock01Icon,
     items: [
-      { id: "attendance", label: "Web-Bundy & DTR" },
-      { id: "shifts", label: "Shift Scheduling" },
-      { id: "approvals", label: "Leaves & OT Approvals" }
+      { id: "approvals", label: "Leave, OT & OB Filing" },
+      { id: "attendance", label: "Bundy Clock & DTR" },
+      { id: "shifts", label: "Shift Scheduling" }
     ]
   },
   {
-    id: "people-hris",
-    label: "People & HRIS",
+    id: "human-resource",
+    label: "Human Resource",
     icon: Briefcase01Icon,
     items: [
       { id: "employees", label: "Employee 201 Files" },
-      { id: "organization", label: "Companies & Policies" }
+      { id: "organization", label: "Setup & Policies" }
     ]
   }
 ];
@@ -95,7 +95,7 @@ const NAV_GROUPS = [
 const ALL_PAGES = NAV_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, groupLabel: g.label, groupId: g.id })));
 
 const PAGE_META = {
-  overview: { title: "Good day, Brian", sub: "Live Philippine payroll readiness, biometric attendance, shift coverage, and statutory compliance across your entities." },
+  overview: { title: "Good morning, Brian", sub: "Bundy clock, monthly HR calendar, announcements, pending time logs, and live payroll readiness." },
   ess: { title: "Employee Self-Service (ESS)", sub: "Mobile & web self-service portal for geo-tagged time-in, leave/OT filing, digital payslips, loan tracking, and announcements." },
   payroll: { title: "Payroll Processing & Disbursement", sub: "Automated Philippine payroll computation (SSS 15%, PhilHealth 5%, Pag-IBIG, TRAIN Law WTax, DOLE OT/ND) and bank payout rails." },
   "thirteenth-loans": { title: "13th-Month Pay & Loan Monitoring", sub: "PD 851 13th-month pay calculator with ₱90,000 BIR tax-exemption checks and automated SSS, Pag-IBIG, and company loan amortization." },
@@ -625,15 +625,22 @@ export default function App() {
                   employees={visibleEmployees}
                   requests={requests}
                   dtrLogs={dtrLogs}
+                  announcements={announcements}
                   overviewStats={overviewStats}
                   cutoffLabel={cutoffLabel}
-                  runStatus={runStatus}
                   clockedIn={clockedIn}
-                  onToggleClock={() => {
-                    const action = clockedIn ? "Time Out" : "Time In";
-                    setClockedIn(!clockedIn);
+                  onClockPunch={(action) => {
+                    setClockedIn(action === "Time In");
                     handleClockAction({ action, time: liveTime.slice(0, 5), geo: "BGC Taguig HQ Geofence" });
                     notify(`${action} recorded at ${liveTime.slice(0, 5)}.`);
+                  }}
+                  onVerifyDtr={(id) => {
+                    setDtrLogs((prev) => prev.map((l) => (l.id === id ? { ...l, status: "Verified" } : l)));
+                    notify("Time log verified and synced to DTR.");
+                  }}
+                  onAcknowledgeAnnouncement={(id) => {
+                    setAnnouncements((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
+                    notify("Announcement acknowledged.");
                   }}
                   onNavigate={navigateTo}
                   onActRequest={(id, status) => {

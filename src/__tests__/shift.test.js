@@ -99,7 +99,13 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
   it("renders <App /> and all 10 Shift modules without runtime errors", () => {
     const htmlApp = renderToString(React.createElement(App));
     expect(htmlApp).toContain("Shift OS");
-    expect(htmlApp).toContain("Brian Jess Ragaza");
+    expect(htmlApp).toContain("BUNDY CLOCK");
+    expect(htmlApp).toContain("CALENDAR");
+    expect(htmlApp).toContain("ANNOUNCEMENTS");
+    expect(htmlApp).toContain("PENDING TIMELOG");
+    expect(htmlApp).toContain("Payroll by Period");
+    expect(htmlApp).toContain("Waiting for You");
+    expect(htmlApp).not.toContain("Branch Weather");
 
     const payrollHtml = renderToString(React.createElement(PayrollHub, {
       employees: INITIAL_EMPLOYEES,
