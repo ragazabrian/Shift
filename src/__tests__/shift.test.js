@@ -244,5 +244,13 @@ describe("Shift OS Brand & Design System Integrity Gates", () => {
       expect(text, `Em-dash found in ${file}`).not.toContain("\u2014");
       expect(text, `Localhost URL found in ${file}`).not.toMatch(/localhost:\d+/);
     }
+
+    const shiftCss = fs.readFileSync(path.resolve(process.cwd(), "src/styles/shift.css"), "utf8");
+    expect(shiftCss, "Undefined --shift-* token leak in shift.css").not.toMatch(/var\(--shift-/);
+    expect(shiftCss, "Leftover yellow/purple/serif token in shift.css").not.toMatch(/ffe27c|ffcf25|faaf00|Bagoss|Barlow|Fraunces/i);
+    expect(shiftCss, "Heavy bold weight in shift.css").not.toMatch(/font-weight:\s*(700|800|900|bold)/i);
+    const opens = (shiftCss.match(/\{/g) || []).length;
+    const closes = (shiftCss.match(/\}/g) || []).length;
+    expect(opens).toBe(closes);
   });
 });
