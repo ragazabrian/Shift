@@ -84,6 +84,15 @@ describe("Shift Philippine Payroll & Statutory Engine", () => {
     expect(thirteenth.taxExemptPortion).toBe(90000);
     expect(thirteenth.taxableExcess).toBe(95000);
   });
+
+  it("handles UAT edge cases: never returns negative net pay and computes 10% consultant EWT", () => {
+    const extremeLate = computeEmployeePayroll(INITIAL_EMPLOYEES[6], { lateMins: 99999 }, "semi-monthly");
+    expect(extremeLate.netPay).toBeGreaterThanOrEqual(0);
+
+    const consultant = INITIAL_EMPLOYEES.find((e) => e.employmentType === "Consultant");
+    const cSlip = computeEmployeePayroll(consultant, {}, "semi-monthly");
+    expect(cSlip.withholdingTax).toBe(3600); // 10% of 36,000 semi-monthly
+  });
 });
 
 describe("Shift OS React SSR Render Smoke Suite", () => {
@@ -92,7 +101,7 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
     expect(htmlApp).toContain("Shift OS");
     expect(htmlApp).toContain("Brian Jess Ragaza");
 
-    expect(renderToString(React.createElement(PayrollHub, {
+    const payrollHtml = renderToString(React.createElement(PayrollHub, {
       employees: INITIAL_EMPLOYEES,
       activeCompany: COMPANIES[0],
       payFrequency: "semi-monthly",
@@ -101,9 +110,32 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
       onChangeCutoff: () => {},
       adjustments: {},
       onUpdateAdjustment: () => {},
+      onResetAdjustments: () => {},
       runStatus: "Draft",
       onToggleLockRun: () => {}
-    }))).toContain("Total Net Disbursement");
+    }));
+    expect(payrollHtml).toContain("Net Bank Disbursement");
+    expect(payrollHtml).toContain("Total Cost to Company");
+    expect(payrollHtml).toContain("1. DTR &amp; Biometrics");
+    expect(payrollHtml).toContain("shift-table-totals");
+    expect(payrollHtml).toContain("ER Statutory:");
+    expect(payrollHtml).toContain('aria-label="Search employees in payroll register"');
+
+    const lockedHtml = renderToString(React.createElement(PayrollHub, {
+      employees: INITIAL_EMPLOYEES,
+      activeCompany: COMPANIES[0],
+      payFrequency: "semi-monthly",
+      onChangeFrequency: () => {},
+      cutoffLabel: "Dec 01 - Dec 15, 2026",
+      onChangeCutoff: () => {},
+      adjustments: {},
+      onUpdateAdjustment: () => {},
+      onResetAdjustments: () => {},
+      runStatus: "Approved",
+      onToggleLockRun: () => {}
+    }));
+    expect(lockedHtml).toContain("Pay Run Locked");
+    expect(lockedHtml).toContain("Release Payslips to ESS");
 
     expect(renderToString(React.createElement(ThirteenthAndLoansHub, {
       employees: INITIAL_EMPLOYEES,

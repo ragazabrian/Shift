@@ -656,6 +656,7 @@ export default function App() {
                   onUpdateAdjustment={(empId, patch) =>
                     setAdjustments((prev) => ({ ...prev, [empId]: { ...(prev[empId] || {}), ...patch } }))
                   }
+                  onResetAdjustments={() => setAdjustments({})}
                   runStatus={runStatus}
                   onToggleLockRun={() => {
                     const next = runStatus === "Approved" ? "Draft" : "Approved";
