@@ -15,6 +15,8 @@ import EmployeeDirectoryHub from "../components/EmployeeDirectoryHub.jsx";
 import EmployeeSelfServiceHub from "../components/EmployeeSelfServiceHub.jsx";
 import OrganizationPolicyHub from "../components/OrganizationPolicyHub.jsx";
 import ShiftCopilot from "../components/ShiftCopilot.jsx";
+import ShiftSqlStudio from "../components/ShiftSqlStudio.jsx";
+import { createSeedDatabase, executeSql } from "../services/shiftSqlEngine.js";
 
 import {
   computeBirWithholdingTax,
@@ -206,6 +208,17 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
       requests: INITIAL_REQUESTS,
       cutoffLabel: "Dec 01 - Dec 15, 2026"
     }))).toContain("Shift AI Copilot");
+
+    const sqlHtml = renderToString(React.createElement(ShiftSqlStudio, {
+      liveState: { employees: INITIAL_EMPLOYEES, dtrLogs: INITIAL_DTR_LOGS, requests: INITIAL_REQUESTS, loans: INITIAL_LOANS, announcements: INITIAL_ANNOUNCEMENTS }
+    }));
+    expect(sqlHtml).toContain("payroll_register");
+    expect(sqlHtml).toContain("audit_trail");
+
+    const seed = createSeedDatabase();
+    const res = executeSql(seed, "SELECT department, COUNT(*) AS staff_count FROM employees GROUP BY department;");
+    expect(res.ok).toBe(true);
+    expect(res.rows.length).toBeGreaterThan(0);
   });
 });
 

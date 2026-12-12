@@ -37,6 +37,7 @@ import EmployeeDirectoryHub from "./components/EmployeeDirectoryHub.jsx";
 import EmployeeSelfServiceHub from "./components/EmployeeSelfServiceHub.jsx";
 import OrganizationPolicyHub from "./components/OrganizationPolicyHub.jsx";
 import ShiftOverviewWorkspace from "./components/ShiftOverviewWorkspace.jsx";
+import ShiftSqlStudio from "./components/ShiftSqlStudio.jsx";
 
 import {
   COMPANIES,
@@ -87,7 +88,8 @@ const NAV_GROUPS = [
     icon: Briefcase01Icon,
     items: [
       { id: "employees", label: "Employee 201 Files" },
-      { id: "organization", label: "Setup & Policies" }
+      { id: "organization", label: "Setup & Policies" },
+      { id: "sql-database", label: "SQL Database & Audit" }
     ]
   }
 ];
@@ -104,7 +106,8 @@ const PAGE_META = {
   shifts: { title: "Shift Scheduling & Roster", sub: "Flexible multi-shift scheduling across Morning, Mid, Graveyard (+10% Night Diff), Hybrid Flex, and Rest Day rules." },
   approvals: { title: "Leaves, Overtime & OB Approvals", sub: "Centralized approval workflows for VL, SL, Maternity/Paternity/Solo Parent leaves, OT, Official Business, and Shift Swaps." },
   employees: { title: "Employee 201 Masterfile", sub: "Digital HRIS database for employee profiles, compensation, government IDs, bank accounts, 201 documents, and movement history." },
-  organization: { title: "Multi-Company Entities & Policies", sub: "Manage multiple Philippine legal entities, RDO registrations, department cost centers, and configurable payroll rules." }
+  organization: { title: "Multi-Company Entities & Policies", sub: "Manage multiple Philippine legal entities, RDO registrations, department cost centers, and configurable payroll rules." },
+  "sql-database": { title: "SQL Database & Audit Studio", sub: "Live relational SQL engine (localStorage + Postgres schema.sql) for querying employees, payroll, DTR, filings, loans, and audit logs." }
 };
 
 function safeLoad(key, fallback) {
@@ -786,6 +789,13 @@ export default function App() {
                   onSelectCompany={setActiveCompanyId}
                   policy={policy}
                   onUpdatePolicy={(patch) => setPolicy((prev) => ({ ...prev, ...patch }))}
+                />
+              )}
+
+              {activeNav === "sql-database" && (
+                <ShiftSqlStudio
+                  liveState={{ employees, dtrLogs, requests, loans, announcements }}
+                  onNotify={notify}
                 />
               )}
             </motion.div>
