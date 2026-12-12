@@ -10,6 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:stress": "node scripts/stress-10m.mjs",
     "deploy:docs": "vite build && rm -rf docs && cp -R dist docs"
   },
   "dependencies": {
