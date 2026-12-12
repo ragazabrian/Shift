@@ -1,11 +1,9 @@
-/* Shift OS · Pure HR, Payroll & ESS Dashboard
- * Bundy Clock (Time In/Out + Logs/Missing Logs) · Interactive Monthly Calendar (Holiday/Leave/OB/OT)
- * Announcements · Pending Timelog · Executive Payroll-by-Period & Waiting-for-You Summary · Shift AI
- * Built on the Apple + BetterGov + Brix Design System (Borderless 26px Cards · Sovereign Blue #296ef1 · Inter)
+/* Shift OS · Clean Glanceable Overview Dashboard
+ * Focused 3-Column Overview (Bundy Clock · Monthly Calendar · Announcements & Pending Timelog)
+ * + Compact 3-Metric Quick Jump Strip + Collapsible Shift AI Quick Bar (All full features live in their designated modules)
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft01Icon,
@@ -13,9 +11,6 @@ import {
   ArrowUp01Icon,
   Cancel01Icon,
   Clock01Icon,
-  File01Icon,
-  Mic01Icon,
-  PauseIcon,
   RefreshIcon,
   Tick02Icon
 } from "@hugeicons/core-free-icons";
@@ -34,16 +29,6 @@ const PH_CALENDAR_EVENTS = {
   "2026-12-30": [{ kind: "Holiday", title: "Rizal Day (Regular Holiday · 200%)" }],
   "2026-12-31": [{ kind: "Holiday", title: "Last Day of the Year (Special Non-Working)" }]
 };
-
-const PERIOD_BARS = [
-  { label: "Sep 15", amount: 248000, pct: 64 },
-  { label: "Sep 30", amount: 254000, pct: 68 },
-  { label: "Oct 15", amount: 261000, pct: 72 },
-  { label: "Oct 30", amount: 269000, pct: 78 },
-  { label: "Nov 15", amount: 264000, pct: 75 },
-  { label: "Nov 30", amount: 271500, pct: 84 },
-  { label: "Dec 15", amount: 275525, pct: 96, current: true }
-];
 
 const WEEKDAY_HEADERS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
@@ -74,38 +59,19 @@ export default function ShiftOverviewWorkspace({
   announcements,
   overviewStats,
   cutoffLabel,
-  clockedIn,
   onClockPunch,
   onVerifyDtr,
   onAcknowledgeAnnouncement,
-  onNavigate,
-  onActRequest,
-  onNotify
+  onNavigate
 }) {
   const clock = useRealTimeClock();
   const [bundyTab, setBundyTab] = useState("logs");
   const [calYear, setCalYear] = useState(2026);
-  const [calMonth, setCalMonth] = useState(11); // December 2026
+  const [calMonth, setCalMonth] = useState(11);
   const [selectedIso, setSelectedIso] = useState("2026-12-13");
   const [calFilters, setCalFilters] = useState({ Holiday: true, Leave: true, OB: true, OT: true });
   const [chatInput, setChatInput] = useState("");
-  const [thinking, setThinking] = useState(false);
-  const [expandedThoughts, setExpandedThoughts] = useState({});
-  const [liveVoiceOpen, setLiveVoiceOpen] = useState(false);
-  const [voicePaused, setVoicePaused] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      id: "m-init",
-      role: "assistant",
-      provenance: "grounded",
-      thoughtMs: 360,
-      thoughtSteps: [
-        "Loaded live payroll register for all Philippine entities.",
-        "Checked pending filings, missing time logs, and Dec 15 cutoff schedule."
-      ],
-      text: `Shift AI is ready. You have ${employees.length} active employees, next payout on Dec 15 (${fmtPhp(overviewStats.netPayroll)}), and ${overviewStats.pendingReqs.length} pending filings.`
-    }
-  ]);
+  const [aiReply, setAiReply] = useState(null);
 
   const monthCells = useMemo(() => buildMonthGrid(calYear, calMonth), [calYear, calMonth]);
   const monthName = new Date(calYear, calMonth, 1).toLocaleString("en-PH", { month: "long" });
@@ -133,70 +99,55 @@ export default function ShiftOverviewWorkspace({
     setCalMonth(dt.getMonth());
   };
 
-  const computeReply = (q) => {
-    const lower = q.toLowerCase();
-    const slips = employees.map((e) => computeEmployeePayroll(e, {}, "semi-monthly"));
-    const totalNet = slips.reduce((s, r) => s + r.netPay, 0);
-    const totalTax = slips.reduce((s, r) => s + r.withholdingTax, 0);
-    const pending = requests.filter((r) => r.status === "Pending");
-
-    if (lower.includes("13th") || lower.includes("thirteenth")) {
-      const pool = employees
-        .filter((e) => e.employmentType !== "Consultant")
-        .reduce((s, e) => s + computeThirteenthMonth(e, e.monthsWorkedYtd || 12).netThirteenth, 0);
-      return {
-        text: `Estimated net 13th-Month Pay (PD 851) is ${fmtPhp(pool)} with the ₱90,000 BIR tax-exemption threshold applied per employee.`,
-        steps: ["Summed YTD basic salaries across regular personnel.", "Applied PD 851 & ₱90k BIR exemption cap."]
-      };
-    }
-    if (lower.includes("filing") || lower.includes("pending") || lower.includes("leave") || lower.includes("ot")) {
-      return {
-        text: pending.length === 0
-          ? "All leave, overtime, official business, and time log filings are approved."
-          : `${pending.length} pending filings awaiting review: ${pending.map((p) => `${p.employeeName} (${p.type})`).join(", ")}.`,
-        steps: ["Checked Shift Filing queue for pending requests."]
-      };
-    }
-    return {
-      text: `For ${cutoffLabel}, net payroll is ${fmtPhp(totalNet)} across ${employees.length} employees, BIR withholding tax is ${fmtPhp(totalTax)}, and ${missingLogs.length} time logs need verification.`,
-      steps: ["Aggregated live semi-monthly payroll register.", "Synced DTR and statutory withholding totals."]
-    };
-  };
-
-  const askShiftAi = (promptText) => {
-    const q = (promptText ?? chatInput).trim();
+  const askQuickAi = (e) => {
+    e.preventDefault();
+    const q = chatInput.trim();
     if (!q) return;
     setChatInput("");
-    setMessages((prev) => [...prev.slice(-4), { id: `u-${Date.now()}`, role: "user", text: q }]);
-    setThinking(true);
-    setTimeout(() => {
-      const res = computeReply(q);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          provenance: "source-derived",
-          thoughtMs: 340,
-          thoughtSteps: res.steps,
-          text: res.text
-        }
-      ]);
-      setThinking(false);
-    }, 320);
+    const lower = q.toLowerCase();
+    const slips = employees.map((emp) => computeEmployeePayroll(emp, {}, "semi-monthly"));
+    const totalNet = slips.reduce((s, r) => s + r.netPay, 0);
+    const pending = requests.filter((r) => r.status === "Pending");
+
+    if (lower.includes("13th")) {
+      const pool = employees
+        .filter((emp) => emp.employmentType !== "Consultant")
+        .reduce((s, emp) => s + computeThirteenthMonth(emp, emp.monthsWorkedYtd || 12).netThirteenth, 0);
+      setAiReply(`Net 13th-Month Pay (PD 851) is ${fmtPhp(pool)} across eligible staff. Open Payroll -> 13th-Month & Loans for details.`);
+      return;
+    }
+    if (lower.includes("filing") || lower.includes("leave") || lower.includes("pending")) {
+      setAiReply(`${pending.length} pending filing(s) awaiting review. Open Filing -> All Filings to approve or reject.`);
+      return;
+    }
+    setAiReply(`${cutoffLabel} net payroll is ${fmtPhp(totalNet)} for ${employees.length} employees, with ${pending.length} pending filings and ${missingLogs.length} pending time logs.`);
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* ========================================================================
-          ROW 1: EXACT ESS DASHBOARD TRI-COLUMN LAYOUT
-          Left: BUNDY CLOCK (Time In / Time Out + Logs / Missing Logs)
-          Center: CALENDAR (Monthly Grid + Holiday/Leave/OB/OT + Events)
-          Right: ANNOUNCEMENTS + PENDING TIMELOG
-         ======================================================================== */}
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      {/* 1. Compact Overview Summary Strip (Quick Jump to Designated Modules) */}
+      <div className="shift-grid-3">
+        <div className="shift-kpi-card" style={{ cursor: "pointer", padding: "16px 20px" }} onClick={() => onNavigate("employees")}>
+          <span className="shift-kpi-label">Employees</span>
+          <span className="shift-kpi-value">{overviewStats.headcount}</span>
+          <span className="shift-kpi-sub">Open Employee 201 Files →</span>
+        </div>
+        <div className="shift-kpi-card" style={{ cursor: "pointer", padding: "16px 20px" }} onClick={() => onNavigate("payroll")}>
+          <span className="shift-kpi-label">Next Payout · Dec 15</span>
+          <span className="shift-kpi-value" style={{ color: "#296ef1" }}>{fmtPhp(overviewStats.netPayroll)}</span>
+          <span className="shift-kpi-sub">Open Payroll Processing →</span>
+        </div>
+        <div className="shift-kpi-card" style={{ cursor: "pointer", padding: "16px 20px" }} onClick={() => onNavigate("filings-suite")}>
+          <span className="shift-kpi-label">Pending Filings</span>
+          <span className="shift-kpi-value">{overviewStats.pendingReqs.length}</span>
+          <span className="shift-kpi-sub">Open Filing Center →</span>
+        </div>
+      </div>
+
+      {/* 2. Core 3-Column Overview Grid: Bundy Clock · Monthly Calendar · Announcements & Pending Timelog */}
       <div className="shift-ess-dashboard-grid">
-        {/* 1. BUNDY CLOCK CARD */}
-        <section className="brix-card shift-dash-card" style={{ gap: 16 }}>
+        {/* Left: BUNDY CLOCK */}
+        <section className="brix-card" style={{ gap: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <span className="shift-card-kicker">
               <HugeiconsIcon icon={Clock01Icon} size={14} /> BUNDY CLOCK
@@ -217,42 +168,21 @@ export default function ShiftOverviewWorkspace({
 
             <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 132 }}>
               <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", color: "var(--brix-muted)" }}>PUNCH</span>
-              <button
-                type="button"
-                className="shift-punch-btn shift-punch-btn--in"
-                onClick={() => onClockPunch("Time In")}
-              >
+              <button type="button" className="shift-punch-btn shift-punch-btn--in" onClick={() => onClockPunch("Time In")}>
                 Time In
               </button>
-              <button
-                type="button"
-                className="shift-punch-btn shift-punch-btn--out"
-                onClick={() => onClockPunch("Time Out")}
-              >
+              <button type="button" className="shift-punch-btn shift-punch-btn--out" onClick={() => onClockPunch("Time Out")}>
                 Time Out
               </button>
             </div>
           </div>
 
-          {/* Logs / Missing Logs Segmented Tabs */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}>
             <div className="shift-seg" role="tablist" aria-label="Bundy Clock Logs">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={bundyTab === "logs"}
-                className={`shift-seg-btn ${bundyTab === "logs" ? "is-active" : ""}`}
-                onClick={() => setBundyTab("logs")}
-              >
+              <button type="button" role="tab" aria-selected={bundyTab === "logs"} className={`shift-seg-btn ${bundyTab === "logs" ? "is-active" : ""}`} onClick={() => setBundyTab("logs")}>
                 Logs ({myLogs.length})
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={bundyTab === "missing"}
-                className={`shift-seg-btn ${bundyTab === "missing" ? "is-active" : ""}`}
-                onClick={() => setBundyTab("missing")}
-              >
+              <button type="button" role="tab" aria-selected={bundyTab === "missing"} className={`shift-seg-btn ${bundyTab === "missing" ? "is-active" : ""}`} onClick={() => setBundyTab("missing")}>
                 Missing Logs ({missingLogs.length})
               </button>
             </div>
@@ -260,14 +190,10 @@ export default function ShiftOverviewWorkspace({
             <div className="shift-table-wrap">
               <table className="shift-table">
                 <thead>
-                  <tr>
-                    <th>TIME IN</th>
-                    <th>LOCATION</th>
-                    <th>TIME OUT</th>
-                  </tr>
+                  <tr><th>TIME IN</th><th>LOCATION</th><th>TIME OUT</th></tr>
                 </thead>
                 <tbody>
-                  {(bundyTab === "logs" ? myLogs : missingLogs).slice(0, 4).map((l) => (
+                  {(bundyTab === "logs" ? myLogs : missingLogs).slice(0, 3).map((l) => (
                     <tr key={l.id}>
                       <td style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{l.timeIn}</td>
                       <td style={{ fontSize: 12, color: "var(--brix-muted)" }}>{l.geo}</td>
@@ -276,9 +202,7 @@ export default function ShiftOverviewWorkspace({
                   ))}
                   {(bundyTab === "logs" ? myLogs : missingLogs).length === 0 && (
                     <tr>
-                      <td colSpan={3} style={{ textAlign: "center", padding: "24px 12px", color: "var(--brix-muted)" }}>
-                        No logs yet
-                      </td>
+                      <td colSpan={3} style={{ textAlign: "center", padding: "24px 12px", color: "var(--brix-muted)" }}>No logs yet</td>
                     </tr>
                   )}
                 </tbody>
@@ -287,8 +211,8 @@ export default function ShiftOverviewWorkspace({
           </div>
         </section>
 
-        {/* 2. INTERACTIVE MONTHLY CALENDAR CARD */}
-        <section className="brix-card shift-dash-card" style={{ gap: 14 }}>
+        {/* Center: CALENDAR */}
+        <section className="brix-card" style={{ gap: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <span className="shift-card-kicker">CALENDAR</span>
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -329,12 +253,7 @@ export default function ShiftOverviewWorkspace({
               <button type="button" className="shift-seg-btn" style={{ padding: "4px 9px" }} onClick={() => shiftMonth(-1)} aria-label="Previous month">
                 <HugeiconsIcon icon={ArrowLeft01Icon} size={13} />
               </button>
-              <button
-                type="button"
-                className="shift-seg-btn"
-                style={{ padding: "4px 10px", fontSize: 12 }}
-                onClick={() => { setCalYear(2026); setCalMonth(11); setSelectedIso("2026-12-13"); }}
-              >
+              <button type="button" className="shift-seg-btn" style={{ padding: "4px 10px", fontSize: 12 }} onClick={() => { setCalYear(2026); setCalMonth(11); setSelectedIso("2026-12-13"); }}>
                 Today
               </button>
               <button type="button" className="shift-seg-btn" style={{ padding: "4px 9px" }} onClick={() => shiftMonth(1)} aria-label="Next month">
@@ -344,7 +263,6 @@ export default function ShiftOverviewWorkspace({
           </div>
 
           <div className="shift-cal-split">
-            {/* 7-Col Month Grid */}
             <div>
               <div className="shift-cal-grid shift-cal-head">
                 {WEEKDAY_HEADERS.map((d) => <span key={d}>{d}</span>)}
@@ -369,7 +287,6 @@ export default function ShiftOverviewWorkspace({
               </div>
             </div>
 
-            {/* Right Events Column */}
             <div className="shift-cal-events">
               <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", color: "var(--brix-muted)" }}>EVENTS</div>
               <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 8 }}>{selectedDateLabel}</div>
@@ -391,9 +308,9 @@ export default function ShiftOverviewWorkspace({
           </div>
         </section>
 
-        {/* 3. RIGHT STACK: ANNOUNCEMENTS + PENDING TIMELOG */}
+        {/* Right: ANNOUNCEMENTS + PENDING TIMELOG */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <section className="brix-card shift-dash-card" style={{ gap: 10, flex: 1 }}>
+          <section className="brix-card" style={{ gap: 10, flex: 1 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span className="shift-card-kicker">ANNOUNCEMENTS</span>
               <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" style={{ padding: "3px 10px", fontSize: 11.5 }} onClick={() => onNavigate("ess")}>
@@ -415,12 +332,7 @@ export default function ShiftOverviewWorkspace({
                     </div>
                     <div style={{ fontSize: 12.5, fontWeight: 500, lineHeight: 1.35 }}>{a.title}</div>
                     {!a.acknowledged && (
-                      <button
-                        type="button"
-                        className="brix-btn brix-btn--primary brix-btn--sm"
-                        style={{ width: "fit-content", marginTop: 4, padding: "4px 10px", fontSize: 11 }}
-                        onClick={() => onAcknowledgeAnnouncement(a.id)}
-                      >
+                      <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" style={{ width: "fit-content", marginTop: 4, padding: "4px 10px", fontSize: 11 }} onClick={() => onAcknowledgeAnnouncement(a.id)}>
                         <HugeiconsIcon icon={Tick02Icon} size={12} /> Acknowledge
                       </button>
                     )}
@@ -430,7 +342,7 @@ export default function ShiftOverviewWorkspace({
             )}
           </section>
 
-          <section className="brix-card shift-dash-card" style={{ gap: 10, flex: 1 }}>
+          <section className="brix-card" style={{ gap: 10, flex: 1 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span className="shift-card-kicker">PENDING TIMELOG</span>
               <span className="shift-pill shift-pill--amber">{missingLogs.length}</span>
@@ -447,12 +359,7 @@ export default function ShiftOverviewWorkspace({
                       <div style={{ fontSize: 12.5, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{l.name}</div>
                       <div style={{ fontSize: 11, color: "var(--brix-muted)" }}>{l.date} · {l.status}</div>
                     </div>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--primary brix-btn--sm"
-                      style={{ padding: "4px 10px", fontSize: 11 }}
-                      onClick={() => onVerifyDtr(l.id)}
-                    >
+                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" style={{ padding: "4px 10px", fontSize: 11 }} onClick={() => onVerifyDtr(l.id)}>
                       Verify
                     </button>
                   </div>
@@ -463,215 +370,30 @@ export default function ShiftOverviewWorkspace({
         </div>
       </div>
 
-      {/* ========================================================================
-          ROW 2: EXECUTIVE PAYROLL OVERVIEW (Employees · Next Payout · Pending Filings ·
-          Payroll by Period Bar Chart · Waiting for You Approval Queue)
-         ======================================================================== */}
-      <div className="shift-kpi-strip" style={{ marginBottom: 0 }}>
-        <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => onNavigate("employees")}>
-          <span className="shift-kpi-label">Employees</span>
-          <span className="shift-kpi-value">{overviewStats.headcount}</span>
-          <span className="shift-kpi-sub">Active 201 files across 3 PH entities</span>
-        </div>
-        <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => onNavigate("payroll")}>
-          <span className="shift-kpi-label">Next Payout</span>
-          <span className="shift-kpi-value" style={{ color: "#296ef1" }}>Dec 15</span>
-          <span className="shift-kpi-sub">{fmtPhp(overviewStats.netPayroll)} net disbursement</span>
-        </div>
-        <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => onNavigate("approvals")}>
-          <span className="shift-kpi-label">Pending Filings</span>
-          <span className="shift-kpi-value">{overviewStats.pendingReqs.length}</span>
-          <span className="shift-kpi-sub">Leaves, OT, OB &amp; shift changes</span>
-        </div>
-        <div className="shift-kpi-card" style={{ cursor: "pointer" }} onClick={() => onNavigate("thirteenth-loans")}>
-          <span className="shift-kpi-label">13th-Month Accrual</span>
-          <span className="shift-kpi-value">{fmtPhp(overviewStats.thirteenthPool)}</span>
-          <span className="shift-kpi-sub">PD 851 · ₱90,000 BIR tax-exempt cap</span>
-        </div>
-      </div>
-
-      <div className="shift-grid-2">
-        {/* Payroll by Period Bar Chart */}
-        <section className="brix-card" style={{ gap: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>
-              <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600 }}>Payroll by Period</h3>
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--brix-muted)" }}>Semi-monthly net disbursement trend (PHP)</p>
-            </div>
-            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => onNavigate("payroll")}>
-              Open Payroll →
+      {/* 3. Single Compact Shift AI Ask Pill (Expands only when answered) */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {aiReply && (
+          <div className="shift-banner shift-banner--blue" role="status">
+            <span>{aiReply}</span>
+            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAiReply(null)} aria-label="Dismiss reply">
+              <HugeiconsIcon icon={Cancel01Icon} size={13} />
             </button>
           </div>
-          <div className="shift-period-bars">
-            {PERIOD_BARS.map((bar) => (
-              <div key={bar.label} className="shift-period-bar-col">
-                <div className="shift-period-bar-track">
-                  <div
-                    className={`shift-period-bar-fill ${bar.current ? "is-current" : ""}`}
-                    style={{ height: `${bar.pct}%` }}
-                    title={`${bar.label}: ${fmtPhp(bar.amount)}`}
-                  />
-                </div>
-                <span style={{ fontSize: 11, color: bar.current ? "#296ef1" : "var(--brix-muted)", fontWeight: bar.current ? 600 : 400 }}>
-                  {bar.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Waiting for You Approval List */}
-        <section className="brix-card" style={{ gap: 12 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>
-              <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600 }}>Waiting for You</h3>
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--brix-muted)" }}>Filings &amp; approvals needing your action</p>
-            </div>
-            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => onNavigate("approvals")}>
-              View All →
-            </button>
-          </div>
-          {overviewStats.pendingReqs.length === 0 ? (
-            <div style={{ padding: 16, borderRadius: 16, background: "var(--brix-surface-2)", fontSize: 13, color: "var(--brix-muted)" }}>
-              You&apos;re all caught up. Zero pending filings.
-            </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {overviewStats.pendingReqs.slice(0, 4).map((req) => (
-                <div key={req.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 14, background: "var(--brix-surface-2)", flexWrap: "wrap" }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 500 }}>{req.employeeName} · <span style={{ color: "#296ef1" }}>{req.type}</span></div>
-                    <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{req.dateRange} ({req.hoursOrDays})</div>
-                  </div>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => onActRequest(req.id, "Approved")}>Approve</button>
-                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => onActRequest(req.id, "Rejected")}>Reject</button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* ========================================================================
-          ROW 3: SHIFT AI PAYROLL & HR COPILOT (BetterGov / Brix Chat Pill + Voice)
-         ======================================================================== */}
-      <section className="brix-card" style={{ gap: 14 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <img src={thinking ? "./ai/bot-thinking.svg" : "./ai/bot-idle.svg"} alt="Shift AI" width={30} height={30} style={{ borderRadius: 9 }} />
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 600 }}>Shift AI · Payroll, Filing &amp; HR Copilot</div>
-              <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>DOLE Labor Code · 2026 SSS / PhilHealth / Pag-IBIG · BIR TRAIN Law</div>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="brix-btn brix-btn--primary brix-btn--sm"
-            onClick={() => {
-              setLiveVoiceOpen((v) => !v);
-              setVoicePaused(false);
-              onNotify?.("Shift Live Voice toggled.");
-            }}
-          >
-            <HugeiconsIcon icon={Mic01Icon} size={14} /> Shift Live Voice
-          </button>
-        </div>
-
-        <AnimatePresence>
-          {liveVoiceOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="brix-gemini-live"
-              style={{ borderRadius: 22, padding: 20, minHeight: 200 }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center" }}>
-                <span className="shift-pill shift-pill--blue">Shift Live · Sovereign Blue Voice</span>
-                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setLiveVoiceOpen(false)}>
-                  <HugeiconsIcon icon={Cancel01Icon} size={14} /> End Live
-                </button>
-              </div>
-              <div className={`brix-gemini-live__orb ${voicePaused ? "" : "is-speaking"}`} style={{ margin: "12px auto" }}>
-                <div className="brix-gemini-live__core" />
-              </div>
-              <div style={{ fontSize: 13, textAlign: "center", color: "var(--brix-ink)" }}>
-                {voicePaused ? "Paused. Tap Resume to continue." : `Ask about ${cutoffLabel} payroll, 13th-month pay, or pending filings.`}
-              </div>
-              <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 10 }}>
-                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setVoicePaused((p) => !p)}>
-                  <HugeiconsIcon icon={PauseIcon} size={14} /> {voicePaused ? "Resume" : "Pause"}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 200, overflowY: "auto" }}>
-          {messages.map((m) => (
-            <div
-              key={m.id}
-              style={{
-                alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                background: m.role === "user" ? "#296ef1" : "var(--brix-surface-2)",
-                color: m.role === "user" ? "#ffffff" : "var(--brix-ink)",
-                padding: "10px 14px",
-                borderRadius: 18,
-                fontSize: 13,
-                lineHeight: 1.5,
-                maxWidth: "88%",
-                display: "flex",
-                flexDirection: "column",
-                gap: 5
-              }}
-            >
-              {m.role === "assistant" && m.thoughtSteps && (
-                <button
-                  type="button"
-                  onClick={() => setExpandedThoughts((prev) => ({ ...prev, [m.id]: !prev[m.id] }))}
-                  style={{ border: "none", background: "transparent", color: "var(--brix-muted)", fontSize: 11.5, cursor: "pointer", padding: 0, textAlign: "left", fontFamily: "inherit" }}
-                >
-                  ● Thought for {(m.thoughtMs / 1000).toFixed(1)}s {expandedThoughts[m.id] ? "▴" : "▾"}
-                </button>
-              )}
-              {m.role === "assistant" && expandedThoughts[m.id] && m.thoughtSteps && (
-                <ul style={{ margin: 0, paddingLeft: 16, fontSize: 11.5, color: "var(--brix-muted)" }}>
-                  {m.thoughtSteps.map((s, idx) => <li key={idx}>{s}</li>)}
-                </ul>
-              )}
-              <div>{m.text}</div>
-            </div>
-          ))}
-        </div>
-
-        <form
-          className="shift-chat-pill"
-          onSubmit={(e) => {
-            e.preventDefault();
-            askShiftAi();
-          }}
-        >
-          <img src={thinking ? "./ai/bot-thinking.svg" : "./ai/bot-idle.svg"} alt="" width={26} height={26} style={{ borderRadius: 8, flexShrink: 0 }} />
+        )}
+        <form className="shift-chat-pill" onSubmit={askQuickAi}>
+          <img src="./ai/bot-idle.svg" alt="" width={26} height={26} style={{ borderRadius: 8, flexShrink: 0 }} />
           <input
             type="text"
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
-            placeholder="Ask Shift AI about payroll net pay, missing time logs, BIR 2316, or leaves..."
+            placeholder="Ask Shift AI about payroll, pending filings, or 13th-month pay..."
             aria-label="Ask Shift AI"
           />
-          <button type="button" className="shift-chat-icon-btn" title="Open Payroll Register" onClick={() => onNavigate("payroll")}>
-            <HugeiconsIcon icon={File01Icon} size={16} />
-          </button>
-          <button type="button" className="shift-chat-icon-btn" title="Shift Live Voice" onClick={() => setLiveVoiceOpen((v) => !v)}>
-            <HugeiconsIcon icon={Mic01Icon} size={16} />
-          </button>
           <button type="submit" className="shift-chat-send-btn" aria-label="Send">
             <HugeiconsIcon icon={ArrowUp01Icon} size={16} />
           </button>
         </form>
-      </section>
+      </div>
     </div>
   );
 }
