@@ -38,6 +38,10 @@ import EmployeeSelfServiceHub from "./components/EmployeeSelfServiceHub.jsx";
 import OrganizationPolicyHub from "./components/OrganizationPolicyHub.jsx";
 import ShiftOverviewWorkspace from "./components/ShiftOverviewWorkspace.jsx";
 import ShiftSqlStudio from "./components/ShiftSqlStudio.jsx";
+import PayslipGeneratorHub from "./components/PayslipGeneratorHub.jsx";
+import FilingsSuiteHub from "./components/FilingsSuiteHub.jsx";
+import HrRecordsSuiteHub from "./components/HrRecordsSuiteHub.jsx";
+import PreferencesAndDocsHub from "./components/PreferencesAndDocsHub.jsx";
 
 import {
   COMPANIES,
@@ -67,6 +71,7 @@ const NAV_GROUPS = [
     label: "Payroll",
     icon: Chart01Icon,
     items: [
+      { id: "payslip", label: "Payslip" },
       { id: "payroll", label: "Payroll Processing" },
       { id: "thirteenth-loans", label: "13th-Month & Loans" },
       { id: "compliance", label: "BIR & Gov Reports" }
@@ -77,9 +82,9 @@ const NAV_GROUPS = [
     label: "Filing",
     icon: Clock01Icon,
     items: [
-      { id: "approvals", label: "Leave, OT & OB Filing" },
-      { id: "attendance", label: "Bundy Clock & DTR" },
-      { id: "shifts", label: "Shift Scheduling" }
+      { id: "filings-suite", label: "All Filings (Leave / OT / 201)" },
+      { id: "approvals", label: "Approvals Queue" },
+      { id: "attendance", label: "Bundy Clock & Biometrics" }
     ]
   },
   {
@@ -87,8 +92,19 @@ const NAV_GROUPS = [
     label: "Human Resource",
     icon: Briefcase01Icon,
     items: [
-      { id: "employees", label: "Employee 201 Files" },
-      { id: "organization", label: "Setup & Policies" },
+      { id: "hr-records", label: "Schedule, DTR, Eval & Timesheet" },
+      { id: "shifts", label: "Shift Roster Matrix" },
+      { id: "employees", label: "Employee 201 Files" }
+    ]
+  },
+  {
+    id: "setup-docs",
+    label: "Setup & Documents",
+    icon: UserCircleIcon,
+    items: [
+      { id: "preferences", label: "Preferences" },
+      { id: "documents", label: "Documents" },
+      { id: "organization", label: "Companies & Policies" },
       { id: "sql-database", label: "SQL Database & Audit" }
     ]
   }
@@ -99,13 +115,18 @@ const ALL_PAGES = NAV_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, gr
 const PAGE_META = {
   overview: { title: "Good morning, Brian", sub: "Bundy clock, monthly HR calendar, announcements, pending time logs, and live payroll readiness." },
   ess: { title: "Employee Self-Service (ESS)", sub: "Mobile & web self-service portal for geo-tagged time-in, leave/OT filing, digital payslips, loan tracking, and announcements." },
+  payslip: { title: "Payslip", sub: "Select month, year, and payout period to generate, mask/unmask amounts, print, or download your official digital payslip." },
   payroll: { title: "Payroll Processing & Disbursement", sub: "Automated Philippine payroll computation (SSS 15%, PhilHealth 5%, Pag-IBIG, TRAIN Law WTax, DOLE OT/ND) and bank payout rails." },
   "thirteenth-loans": { title: "13th-Month Pay & Loan Monitoring", sub: "PD 851 13th-month pay calculator with ₱90,000 BIR tax-exemption checks and automated SSS, Pag-IBIG, and company loan amortization." },
   compliance: { title: "BIR & Government Compliance", sub: "One-click BIR 1601-C, Form 2316, Alphalist, Form 2307 (EWT), SSS R-3, PhilHealth RF-1, and Pag-IBIG MCRF remittance files." },
+  "filings-suite": { title: "All Filings · Leave, Undertime, 201 Update & Time Log", sub: "Unified filing center with All / Pending / Approved / Disapproved tracking and instant request submission." },
   attendance: { title: "Web-Bundy, Biometrics & DTR", sub: "Live geo-tagged Web-Bundy clock, ZKTeco/FingerTec biometric sync, and automated Daily Time Record tardiness & OT computation." },
+  "hr-records": { title: "Daily Schedule, DTR, Evaluation & Timesheet", sub: "View daily shift schedules, invalid time logs, performance evaluations, and processed timesheets." },
   shifts: { title: "Shift Scheduling & Roster", sub: "Flexible multi-shift scheduling across Morning, Mid, Graveyard (+10% Night Diff), Hybrid Flex, and Rest Day rules." },
   approvals: { title: "Leaves, Overtime & OB Approvals", sub: "Centralized approval workflows for VL, SL, Maternity/Paternity/Solo Parent leaves, OT, Official Business, and Shift Swaps." },
   employees: { title: "Employee 201 Masterfile", sub: "Digital HRIS database for employee profiles, compensation, government IDs, bank accounts, 201 documents, and movement history." },
+  preferences: { title: "Preferences", sub: "Manage notification switches for your filings and your team's filings." },
+  documents: { title: "Documents", sub: "Onboarding files, HR handbooks, BIR 2316 guides, and shared company documents." },
   organization: { title: "Multi-Company Entities & Policies", sub: "Manage multiple Philippine legal entities, RDO registrations, department cost centers, and configurable payroll rules." },
   "sql-database": { title: "SQL Database & Audit Studio", sub: "Live relational SQL engine (localStorage + Postgres schema.sql) for querying employees, payroll, DTR, filings, loans, and audit logs." }
 };
@@ -797,6 +818,39 @@ export default function App() {
                   liveState={{ employees, dtrLogs, requests, loans, announcements }}
                   onNotify={notify}
                 />
+              )}
+
+              {activeNav === "payslip" && (
+                <PayslipGeneratorHub
+                  employees={visibleEmployees}
+                  activeCompany={activeCompany}
+                  onNotify={notify}
+                />
+              )}
+
+              {activeNav === "filings-suite" && (
+                <FilingsSuiteHub
+                  employees={visibleEmployees}
+                  requests={requests}
+                  onFileRequest={(req) => setRequests((prev) => [req, ...prev])}
+                  onActRequest={(id, status) => {
+                    setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+                    notify(`Marked filing as ${status}.`);
+                  }}
+                  onNotify={notify}
+                />
+              )}
+
+              {activeNav === "hr-records" && (
+                <HrRecordsSuiteHub dtrLogs={dtrLogs} />
+              )}
+
+              {activeNav === "preferences" && (
+                <PreferencesAndDocsHub mode="preferences" onNotify={notify} />
+              )}
+
+              {activeNav === "documents" && (
+                <PreferencesAndDocsHub mode="documents" onNotify={notify} />
               )}
             </motion.div>
           </AnimatePresence>

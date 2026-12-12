@@ -16,6 +16,10 @@ import EmployeeSelfServiceHub from "../components/EmployeeSelfServiceHub.jsx";
 import OrganizationPolicyHub from "../components/OrganizationPolicyHub.jsx";
 import ShiftCopilot from "../components/ShiftCopilot.jsx";
 import ShiftSqlStudio from "../components/ShiftSqlStudio.jsx";
+import PayslipGeneratorHub from "../components/PayslipGeneratorHub.jsx";
+import FilingsSuiteHub from "../components/FilingsSuiteHub.jsx";
+import HrRecordsSuiteHub from "../components/HrRecordsSuiteHub.jsx";
+import PreferencesAndDocsHub from "../components/PreferencesAndDocsHub.jsx";
 import { createSeedDatabase, executeSql } from "../services/shiftSqlEngine.js";
 
 import {
@@ -113,14 +117,14 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
       employees: INITIAL_EMPLOYEES,
       activeCompany: COMPANIES[0],
       payFrequency: "semi-monthly",
-      onChangeFrequency: () => {},
+      onChangeFrequency: () => { },
       cutoffLabel: "Dec 01 - Dec 15, 2026",
-      onChangeCutoff: () => {},
+      onChangeCutoff: () => { },
       adjustments: {},
-      onUpdateAdjustment: () => {},
-      onResetAdjustments: () => {},
+      onUpdateAdjustment: () => { },
+      onResetAdjustments: () => { },
       runStatus: "Draft",
-      onToggleLockRun: () => {}
+      onToggleLockRun: () => { }
     }));
     expect(payrollHtml).toContain("Net Bank Disbursement");
     expect(payrollHtml).toContain("Total Cost to Company");
@@ -133,14 +137,14 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
       employees: INITIAL_EMPLOYEES,
       activeCompany: COMPANIES[0],
       payFrequency: "semi-monthly",
-      onChangeFrequency: () => {},
+      onChangeFrequency: () => { },
       cutoffLabel: "Dec 01 - Dec 15, 2026",
-      onChangeCutoff: () => {},
+      onChangeCutoff: () => { },
       adjustments: {},
-      onUpdateAdjustment: () => {},
-      onResetAdjustments: () => {},
+      onUpdateAdjustment: () => { },
+      onResetAdjustments: () => { },
       runStatus: "Approved",
-      onToggleLockRun: () => {}
+      onToggleLockRun: () => { }
     }));
     expect(lockedHtml).toContain("Pay Run Locked");
     expect(lockedHtml).toContain("Release Payslips to ESS");
@@ -148,8 +152,8 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
     expect(renderToString(React.createElement(ThirteenthAndLoansHub, {
       employees: INITIAL_EMPLOYEES,
       loans: INITIAL_LOANS,
-      onAddLoan: () => {},
-      onRecordLoanPayment: () => {}
+      onAddLoan: () => { },
+      onRecordLoanPayment: () => { }
     }))).toContain("13th-Month");
 
     expect(renderToString(React.createElement(StatutoryComplianceHub, {
@@ -159,29 +163,29 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
 
     expect(renderToString(React.createElement(AttendanceAndBundyHub, {
       dtrLogs: INITIAL_DTR_LOGS,
-      onClockAction: () => {},
-      onVerifyDtr: () => {}
+      onClockAction: () => { },
+      onVerifyDtr: () => { }
     }))).toContain("Daily Time Record");
 
     expect(renderToString(React.createElement(ShiftRosterHub, {
       employees: INITIAL_EMPLOYEES,
       roster: INITIAL_ROSTER,
-      onUpdateShift: () => {},
-      onBulkAssign: () => {}
+      onUpdateShift: () => { },
+      onBulkAssign: () => { }
     }))).toContain("Weekly Shift Roster");
 
     expect(renderToString(React.createElement(ApprovalsAndLeavesHub, {
       employees: INITIAL_EMPLOYEES,
       requests: INITIAL_REQUESTS,
-      onActRequest: () => {},
-      onFileRequest: () => {}
+      onActRequest: () => { },
+      onFileRequest: () => { }
     }))).toContain("Centralized Approval Queue");
 
     expect(renderToString(React.createElement(EmployeeDirectoryHub, {
       employees: INITIAL_EMPLOYEES,
       companies: COMPANIES,
-      onAddEmployee: () => {},
-      onUpdateEmployee: () => {}
+      onAddEmployee: () => { },
+      onUpdateEmployee: () => { }
     }))).toContain("Brian Jess Ragaza");
 
     expect(renderToString(React.createElement(EmployeeSelfServiceHub, {
@@ -189,18 +193,18 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
       loans: INITIAL_LOANS,
       requests: INITIAL_REQUESTS,
       announcements: INITIAL_ANNOUNCEMENTS,
-      onAcknowledgeAnnouncement: () => {},
-      onFileRequest: () => {},
-      onClockAction: () => {}
+      onAcknowledgeAnnouncement: () => { },
+      onFileRequest: () => { },
+      onClockAction: () => { }
     }))).toContain("Shift ESS");
 
     expect(renderToString(React.createElement(OrganizationPolicyHub, {
       companies: COMPANIES,
       employees: INITIAL_EMPLOYEES,
       activeCompanyId: "ALL",
-      onSelectCompany: () => {},
+      onSelectCompany: () => { },
       policy: { graceMins: 15, workDaysFactor: 261, riceSubsidy: 2000 },
-      onUpdatePolicy: () => {}
+      onUpdatePolicy: () => { }
     }))).toContain("Shift Technologies PH Corp.");
 
     expect(renderToString(React.createElement(ShiftCopilot, {
@@ -219,6 +223,12 @@ describe("Shift OS React SSR Render Smoke Suite", () => {
     const res = executeSql(seed, "SELECT department, COUNT(*) AS staff_count FROM employees GROUP BY department;");
     expect(res.ok).toBe(true);
     expect(res.rows.length).toBeGreaterThan(0);
+
+    expect(renderToString(React.createElement(PayslipGeneratorHub, { employees: INITIAL_EMPLOYEES, activeCompany: COMPANIES[0] }))).toContain("PAY PERIOD");
+    expect(renderToString(React.createElement(FilingsSuiteHub, { employees: INITIAL_EMPLOYEES, requests: INITIAL_REQUESTS, onFileRequest: () => {}, onActRequest: () => {} }))).toContain("All Filings");
+    expect(renderToString(React.createElement(HrRecordsSuiteHub, { dtrLogs: INITIAL_DTR_LOGS }))).toContain("Daily Schedule");
+    expect(renderToString(React.createElement(PreferencesAndDocsHub, { mode: "preferences" }))).toContain("My filings");
+    expect(renderToString(React.createElement(PreferencesAndDocsHub, { mode: "documents" }))).toContain("Employee Handbook 2026");
   });
 });
 
